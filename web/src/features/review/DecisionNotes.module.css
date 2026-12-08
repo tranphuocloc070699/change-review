@@ -1,0 +1,19 @@
+/* A refusal is red on pale red; a reject reason is a grey line. */
+
+.error,
+.reason {
+  animation: var(--pop-in);
+}
+
+.error {
+  font-size: var(--text-sm);
+  color: var(--fail);
+  background: var(--fail-bg);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}
+
+.reason {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}

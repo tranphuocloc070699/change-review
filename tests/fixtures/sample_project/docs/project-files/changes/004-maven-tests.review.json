@@ -1,0 +1,18 @@
+{
+  "change": "004",
+  "title": "Find a Maven project's tests",
+  "steps": [
+    {"id": "base", "file": "src/app/base.py", "kind": "new", "title": "TestCase and Adapter",
+     "purpose": "One shape for a test we found.", "how": "TestCase is a frozen dataclass."},
+    {"id": "maven", "file": "src/app/maven.py", "kind": "new", "title": "MavenAdapter",
+     "purpose": "Finds tests in a Maven project.", "how": "Walks src/test/java.",
+     "edits": [{"by": "chat", "what": "use a small parser, not a regex"}]},
+    {"id": "init", "file": "src/app/__init__.py", "kind": "changed", "title": "Register the adapter",
+     "purpose": "The app can find MavenAdapter.", "how": "ADAPTERS gets one more entry."}
+  ],
+  "tests": [
+    {"name": "test_detect_maven_project", "file": "tests/test_maven.py", "checks": "pom.xml means Maven"},
+    {"name": "test_list_tests_sorted", "file": "tests/test_maven.py", "checks": "tests come sorted by key"},
+    {"name": "test_no_pom_is_not_maven", "file": "tests/test_maven.py", "checks": "an empty folder is not Maven"}
+  ]
+}

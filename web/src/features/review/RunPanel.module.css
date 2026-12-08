@@ -1,0 +1,58 @@
+/* The test run line under the header: the summary colored by the exit code, the output in a scrolling box. */
+
+.panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+.running {
+  font-size: var(--text-md);
+  color: var(--mute);
+}
+
+.summary {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.summary[data-tone="pass"] {
+  color: var(--pass);
+}
+
+.summary[data-tone="fail"] {
+  color: var(--fail);
+}
+
+.time {
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.output {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  background: var(--canvas);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  white-space: pre;
+}

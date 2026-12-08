@@ -1,0 +1,31 @@
+/* A card: the mockup's CARD (12px radius, 16px 20px padding, 8px gap), border color by tone. */
+
+.card {
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  transition:
+    border-color var(--slow) var(--ease),
+    background var(--slow) var(--ease);
+  animation: var(--reveal); /* animation-delay comes from the card's index (Card.tsx) */
+}
+
+.open {
+  border-color: var(--line);
+}
+
+.pass {
+  border-color: var(--pass-dot);
+}
+
+.accent {
+  border-color: var(--accent);
+}
+
+.fail {
+  border-color: var(--fail-dot);
+}

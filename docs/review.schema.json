@@ -1,0 +1,257 @@
+{
+  "$defs": {
+    "DoneSignal": {
+      "description": "You clicked Done: the report it sent. Kept in the file so a restart still shows it (M9).",
+      "properties": {
+        "report": {
+          "title": "Report",
+          "type": "string"
+        },
+        "at": {
+          "title": "At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report",
+        "at"
+      ],
+      "title": "DoneSignal",
+      "type": "object"
+    },
+    "Edit": {
+      "additionalProperties": true,
+      "properties": {
+        "by": {
+          "const": "chat",
+          "title": "By",
+          "type": "string"
+        },
+        "what": {
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "by",
+        "what"
+      ],
+      "title": "Edit",
+      "type": "object"
+    },
+    "RunResult": {
+      "properties": {
+        "exit_code": {
+          "title": "Exit Code",
+          "type": "integer"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "output": {
+          "title": "Output",
+          "type": "string"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        },
+        "finished_at": {
+          "title": "Finished At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "exit_code",
+        "summary",
+        "output",
+        "seconds",
+        "finished_at"
+      ],
+      "title": "RunResult",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "new",
+            "changed"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "how": {
+          "title": "How",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "accepted",
+            "typed",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "edits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Edit"
+          },
+          "title": "Edits",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "id",
+        "file",
+        "kind",
+        "title",
+        "purpose",
+        "how"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TestEntry": {
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "checks": {
+          "title": "Checks",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "accepted",
+            "typed",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "name",
+        "file",
+        "checks"
+      ],
+      "title": "TestEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "change": {
+      "title": "Change",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "tests": {
+      "items": {
+        "$ref": "#/$defs/TestEntry"
+      },
+      "title": "Tests",
+      "type": "array"
+    },
+    "last_run": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RunResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "done": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DoneSignal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "change",
+    "title",
+    "steps",
+    "tests"
+  ],
+  "title": "Review",
+  "type": "object"
+}

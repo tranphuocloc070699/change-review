@@ -1,0 +1,77 @@
+/* The input at the bottom of the chat: mono text after a ">" like a terminal, the chip above it. */
+
+.box {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+  background: var(--press);
+  border-radius: var(--radius-pill);
+  padding: 2px 4px 2px 8px;
+}
+
+.unchip {
+  border: 0;
+  background: transparent;
+  color: var(--icon);
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.prompt {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--mute);
+  line-height: 22px;
+}
+
+.text {
+  flex: 1 1 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  line-height: 22px;
+  color: var(--ink);
+}
+
+.send {
+  height: 28px;
+  width: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.send:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}

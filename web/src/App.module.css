@@ -1,0 +1,23 @@
+/* The page frame: the review column, centered in what is left, and the chat column on the right. */
+
+.frame {
+  display: flex;
+  height: 100vh;
+}
+
+.shell {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100vh;
+  padding: 16px 24px;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.note {
+  padding: 24px;
+  color: var(--mute);
+  font-size: var(--text-md);
+}

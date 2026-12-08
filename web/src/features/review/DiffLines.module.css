@@ -1,0 +1,58 @@
+/* The mockup's file box: mono 12.5px rows, line numbers in the gutter, green added and red removed rows. */
+
+.box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  padding: 8px 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  animation: var(--fade-in); /* the lines come after the heading: they fade in when they load */
+}
+
+.line {
+  display: flex;
+  min-width: max-content;
+}
+
+.line[data-sign="+"] {
+  background: var(--pass-bg);
+}
+
+.line[data-sign="-"] {
+  background: var(--fail-bg);
+}
+
+.line[data-faded] {
+  opacity: 0.8;
+}
+
+.number {
+  flex: none;
+  width: 44px;
+  padding-right: 10px;
+  text-align: right;
+  color: var(--faint);
+  user-select: none;
+}
+
+.sign {
+  flex: none;
+  width: 16px;
+  user-select: none;
+}
+
+.line[data-sign="+"] .sign {
+  color: var(--pass);
+}
+
+.line[data-sign="-"] .sign {
+  color: var(--fail);
+}
+
+.text {
+  white-space: pre;
+  padding-right: 16px;
+}

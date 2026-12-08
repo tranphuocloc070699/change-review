@@ -1,0 +1,64 @@
+/* A step card's lines, sized as in the mockup's Changes tab. */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.path {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.edited {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  background: var(--accent-bg);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}
+
+.edited b {
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+.purpose {
+  font-size: var(--text-base);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.how {
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.how b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.warning {
+  font-size: var(--text-md);
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+}

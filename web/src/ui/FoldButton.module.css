@@ -1,0 +1,26 @@
+/* The mockup's ghost button: no fill until hover, pill shape. */
+
+.fold {
+  align-self: flex-start;
+  height: 32px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+.fold:hover {
+  background: var(--hover);
+}
+
+.fold svg {
+  color: var(--icon);
+}

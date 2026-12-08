@@ -1,0 +1,196 @@
+/*
+  Copied from test-manager's design/tokens.css on 2026-12-08 (PLAN M3). Every CSS Module takes its colors, fonts,
+  radii, shadows and durations from these names; no hex values anywhere else.
+  Changed from the source: the Google Fonts @import is left out, so the page makes no request outside 127.0.0.1.
+  IBM Plex ships with the page instead (@fontsource imports in main.tsx, M9); the fallbacks are for a font that fails.
+*/
+
+/*
+  Test Manager design tokens. Every page, mockup and component uses these; no other colors, fonts or radii.
+
+  Sources (read from the live CSS on 2026-12-03):
+  - peekcode.dev (home, /docs/settings): base look. White page, Geist, near-black ink, Apple system colors, pill buttons.
+  - Notion (public page notion.notion.site): warm grey sidebar, row hover, and the 9 tag colors.
+  Screens: docs/ui-references.md (peekcode.dev section), gallery https://claude.ai/artifact/BpAdKkdsmQ9BYMeTH9MRUT
+
+  Icons: Lucide only (https://lucide.dev). 16px in rows and buttons, 20px in empty states,
+  stroke-width 1.75, color var(--icon). No emoji as icons.
+
+  Two themes: light (:root) and dark ([data-theme="dark"] on the page root; the user's ask, 2026-12-04).
+  Dark follows Apple's dark system colors, the same family as the light accent and status colors.
+  Fonts: IBM Plex Sans for the UI and IBM Plex Mono for code, the families Zed's fonts are built on (user's ask, 2026-12-04).
+*/
+
+:root {
+  /* UI font (Zed's pair to its code font; user's ask, 2026-12-04). Free (OFL): https://github.com/IBM/plex */
+  --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  /* Code font (Zed). IBM Plex Mono is free (OFL): https://github.com/IBM/plex */
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Surfaces */
+  --bg: #ffffff; /* page, cards (peekcode) */
+  --canvas: #f7f7f9; /* big panels, code background (peekcode) */
+  --tile: #f5f5f7; /* soft grey tiles, no border (peekcode) */
+  --sidebar: #f9f8f7; /* project sidebar (Notion bacSec) */
+  --hover: #f4f3f3; /* row and nav hover (Notion bacInt) */
+  --press: rgba(0, 0, 0, 0.05); /* secondary button fill (peekcode) */
+  --press-hover: rgba(0, 0, 0, 0.09); /* secondary button on hover */
+
+  /* Text */
+  --ink: #0d0d0d; /* main text, primary button (peekcode) */
+  --ink-2: #3a3a3f; /* second text (peekcode) */
+  --mute: #6b6b75; /* grey line under a title, nav (peekcode) */
+  --faint: #b3b3bc; /* placeholder, disabled (peekcode) */
+  --icon: #6b6b75;
+
+  /* Lines */
+  --line: #ececf0; /* row dividers (peekcode) */
+  --line-2: #dddde3; /* stronger borders, inputs (peekcode) */
+
+  /* Accent: links, selected, focus (peekcode = Apple system blue) */
+  --accent: #007aff;
+  --accent-ink: #0062cc;
+  --accent-bg: #e8f1ff;
+
+  /* Test status: text / dot+border / background (peekcode = Apple system colors) */
+  --pass: #248a3d;
+  --pass-dot: #34c759;
+  --pass-bg: #eef9f1; /* passed, added lines */
+  --warn: #c93400;
+  --warn-dot: #ff9500;
+  --warn-bg: #fff4e5; /* changed, flaky, not run */
+  --fail: #d70015;
+  --fail-dot: #ff3b30;
+  --fail-bg: #fff2f1; /* failed, removed lines */
+
+  /* Tag colors (Notion): background / text. Default tags: critical = red, important = orange, normal = gray */
+  --tag-gray-bg: #e6e5e3;
+  --tag-gray: #494846;
+  --tag-brown-bg: #ebdfd7;
+  --tag-brown: #584437;
+  --tag-orange-bg: #f3ddcb;
+  --tag-orange: #6a4222;
+  --tag-yellow-bg: #f2e3b7;
+  --tag-yellow: #655121;
+  --tag-green-bg: #d7e6dd;
+  --tag-green: #2a533c;
+  --tag-blue-bg: #cee3f7;
+  --tag-blue: #264a72;
+  --tag-purple-bg: #e8dbf2;
+  --tag-purple: #553b69;
+  --tag-pink-bg: #f4d8e4;
+  --tag-pink: #68354e;
+  --tag-red-bg: #f7d9d5;
+  --tag-red: #6d3531;
+
+  /* Language colors (brand colors): the main language logo on project cards is drawn in this color, plain, with no tile. */
+  --lang-java: #e76f00; /* Java (Oracle orange) */
+  --lang-swift: #f05138; /* Swift */
+  --lang-python: #3776ab; /* Python */
+  --lang-typescript: #3178c6; /* TypeScript */
+  --lang-dart: #0175c2; /* Dart */
+  --lang-javascript: #f0db4f; /* JavaScript */
+
+  /* Code syntax colors (Atom One Light, darkened to pass 4.5:1 on white; user's ask, 2026-12-04) */
+  --syn-keyword: #a626a4;
+  --syn-string: #2f7d32;
+  --syn-comment: #6f7079;
+  --syn-number: #986801;
+  --syn-function: #3366cc;
+  --syn-type: #0b7a9e;
+  --syn-decorator: #9a6700;
+
+  /* Type scale (peekcode). Headings are weight 500, never bold */
+  --text-xs: 11.5px; /* kbd hints, small badges */
+  --text-sm: 13px; /* table head (600), meta lines */
+  --text-md: 14px; /* sidebar, table cells, rows */
+  --text-base: 15px; /* body */
+  --text-lg: 20px; /* grey intro line */
+  --text-title: 40px; /* page title, letter-spacing -0.04em */
+  --leading: 1.5;
+  --tracking-title: -0.04em;
+  --tracking-body: -0.005em;
+
+  /* Shapes (peekcode) */
+  --radius-sm: 6px; /* kbd, small badges */
+  --radius-md: 9px; /* nav items, inputs, rows */
+  --radius-lg: 12px; /* tiles, cards, popovers */
+  --radius-pill: 999px; /* buttons, status pills, tags */
+  --button-h: 36px; /* 46px for the one big action on a page */
+  --row-h: 36px;
+  --gutter: clamp(16px, 4vw, 64px);
+
+  /* Depth: only floating panels (popover, dialog) get a shadow; cards never do */
+  --shadow: 0 1px 2px #14143c0d, 0 24px 48px -24px #282c7847;
+
+  /* Motion (peekcode) */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --fast: 150ms;
+}
+
+/* Dark theme: same names, dark values. Text contrast on --bg: ink 16:1, ink-2 10:1, mute 6:1. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #111113;
+  --canvas: #18181b;
+  --tile: #1d1d21;
+  --sidebar: #151518;
+  --hover: #24242a;
+  --press: rgba(255, 255, 255, 0.08);
+  --press-hover: rgba(255, 255, 255, 0.14);
+
+  --ink: #ededf0;
+  --ink-2: #c4c4cc;
+  --mute: #9a9aa5;
+  --faint: #6a6a74;
+  --icon: #9a9aa5;
+
+  --line: #26262b;
+  --line-2: #34343b;
+
+  /* Apple dark system colors */
+  --accent: #0a84ff;
+  --accent-ink: #64aaff;
+  --accent-bg: #0c2a4a;
+
+  --pass: #30d158;
+  --pass-dot: #30d158;
+  --pass-bg: #10291a;
+  --warn: #ff9f0a;
+  --warn-dot: #ff9f0a;
+  --warn-bg: #2e2008;
+  --fail: #ff6961;
+  --fail-dot: #ff453a;
+  --fail-bg: #331514;
+
+  --tag-gray-bg: #3a3a3d;
+  --tag-gray: #d4d4d8;
+  --tag-brown-bg: #4a3a30;
+  --tag-brown: #e6d3c6;
+  --tag-orange-bg: #5c3b23;
+  --tag-orange: #f5d3b6;
+  --tag-yellow-bg: #564328;
+  --tag-yellow: #f2dea8;
+  --tag-green-bg: #2b4336;
+  --tag-green: #c8e6d3;
+  --tag-blue-bg: #28456c;
+  --tag-blue: #d2e6fa;
+  --tag-purple-bg: #45375a;
+  --tag-purple: #e4d4f4;
+  --tag-pink-bg: #533b4c;
+  --tag-pink: #f5d1e2;
+  --tag-red-bg: #5c2f2c;
+  --tag-red: #f8cfca;
+
+  /* Code syntax colors (Atom One Dark, as in Zed's One Dark theme) */
+  --syn-keyword: #c678dd;
+  --syn-string: #98c379;
+  --syn-comment: #7f848e;
+  --syn-number: #d19a66;
+  --syn-function: #61afef;
+  --syn-type: #56b6c2;
+  --syn-decorator: #e5c07b;
+
+  --shadow: 0 1px 2px #00000066, 0 24px 48px -24px #000000cc;
+}

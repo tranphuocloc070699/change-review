@@ -1,0 +1,55 @@
+/* The middle column of the mockup: header, tabs, then a scrolling list of cards. */
+
+.main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 6px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--mute);
+}
+
+.banner {
+  animation: var(--pop-in);
+  flex: none;
+  font-size: var(--text-md);
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+}
+
+.notice {
+  animation: var(--pop-in);
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--fail);
+  background: var(--fail-bg);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}
+
+.warning {
+  animation: var(--pop-in);
+  flex: none;
+  font-size: var(--text-sm);
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}

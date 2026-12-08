@@ -1,0 +1,77 @@
+/* The right column: full height, its own scroll, the edge on its left. */
+
+.panel {
+  flex: none;
+  display: flex;
+  height: 100vh;
+  background: var(--bg);
+}
+
+.column {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  flex: 1 1 0; /* the title takes the room; Back to chat and the gear sit on the right */
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.titleText {
+  animation: var(--fade-in);
+}
+
+.enter {
+  animation: var(--pop-in);
+}
+
+/* The chat's parts sit straight in the column (no box of their own); back from the terminal, each slides in. */
+.body,
+.back {
+  display: contents;
+}
+
+.back > * {
+  animation: var(--slide-back);
+}
+
+.gear {
+  height: 28px;
+  width: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gear:hover,
+.gear[aria-expanded="true"] {
+  background: var(--hover);
+}
+
+.error {
+  flex: none;
+  margin: 0 14px;
+  font-size: var(--text-sm);
+  color: var(--fail);
+}

@@ -1,0 +1,91 @@
+/*
+  Motion (PLAN 2.9, M14), from peekcode.dev: one easing, 150 ms for small things, 300 ms for bigger ones, a 180 ms pop
+  for pills and menus, a 28 px fade-up for reveals. `motion` (motion.dev) only does layout moves.
+
+  Each animation is a whole value in a variable (`animation: var(--reveal)`), because CSS Modules rename a keyframe
+  name written in a module (`rise` -> `_rise_1aal7_14`, which does not exist); inside a variable the name stays global.
+  A list staggers its items with `animation-delay: calc(var(--i) * var(--stagger))`, `--i` (0, 1, 2 …) set on each one:
+  the 3rd card starts 2 × 40 ms later. (The delay can't live in the variables below: `var(--i)` there would be read
+  on :root, once.)
+*/
+
+:root {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --fast: 150ms;
+  --slow: 300ms;
+  --pop: 180ms;
+  --stagger: 40ms; /* cards */
+  --stagger-row: 30ms; /* tree rows */
+
+  --reveal: rise var(--slow) var(--ease) both; /* panels, cards */
+  --pop-in: pop-up var(--pop) var(--ease) both; /* pills, menus, small boxes, a new tab */
+  --drop-in: drop var(--fast) var(--ease) both; /* the rows of a folder you open */
+  --slide-in: slide-in var(--slow) var(--ease) both; /* comes from the right: your message, the terminal */
+  --slide-back: slide-back var(--slow) var(--ease) both; /* comes back from the left: the chat after the terminal */
+  --fade-in: fade-in var(--fast) var(--ease) both; /* text that swaps in place: a title, a file's lines */
+  --breathe: breathe 1.2s ease-in-out infinite; /* "Thinking…" while the agent works */
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes pop-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes slide-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* The theme switch (state/theme.ts) cross-fades the whole page with a View Transition. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--slow);
+  animation-timing-function: var(--ease);
+}
+
+/* Someone who asked their system for less motion gets none: every transition and animation is off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

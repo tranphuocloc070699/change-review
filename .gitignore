@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# Web
+node_modules/
+src/change_review/web_dist/
+
+# change-review's own data in a project (chat history)
+.change-review/
+
+# `just dev` copies the sample project here
+.dev/
+
+# Playwright and half-written files
+test-results/
+*.tmp
+
+# Lessons for the user (read in the editor, not committed)
+lessons/
+
+# CodeGraph's index of this repo (a local database, rebuilt by `codegraph`)
+.codegraph/
+
+# Local notes for building this repo: the plan, run log, mockups, tracker, agent rules. Not part of the tool.
+# docs/review.schema.json stays: `change-review schema` prints the same, and a test compares the two.
+docs/*
+!docs/review.schema.json
+AGENTS.md
+CLAUDE.md

@@ -1,0 +1,54 @@
+/* The message list: yours on a grey fill, the agent's plain, newest at the bottom. */
+
+.log {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.user {
+  align-self: flex-end;
+  max-width: 85%;
+  font-size: var(--text-md);
+  white-space: pre-wrap;
+  background: var(--press);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}
+
+.agent {
+  align-self: stretch;
+}
+
+.chip {
+  display: inline-block;
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+}
+
+.thinking {
+  font-size: var(--text-sm);
+  color: var(--mute);
+  animation: var(--breathe);
+}
+
+/* The turn you just sent slides in from the right; the answer pops in with its first text. */
+.sent {
+  animation: var(--slide-in);
+}
+
+.arrived {
+  animation: var(--pop-in);
+}

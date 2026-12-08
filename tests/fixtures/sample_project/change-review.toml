@@ -1,0 +1,13 @@
+# The `project` fixture (tests/conftest.py) replaces PYTHON, FAKE_TESTS, FAKE_AGENT and FAKE_TERMINAL with absolute
+# paths when it copies this folder.
+test_command = ["PYTHON", "FAKE_TESTS", "pass"]
+
+[terminal]
+# The fake terminal program (M13): `/terminal` never starts a real agent in the tests.
+command = ["PYTHON", "FAKE_TERMINAL"]
+
+[chat]
+# Kept last: A8.9 adds `timeout = 1` at the end of this file.
+# The fake agent: the chat tests never call a real AI.
+agent = "other"
+command = ["PYTHON", "FAKE_AGENT", "{prompt}"]

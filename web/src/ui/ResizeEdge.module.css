@@ -1,0 +1,30 @@
+/* A 6px grab strip on a panel's border; the line shows on hover and focus. */
+
+.onLeft,
+.onRight {
+  flex: none;
+  width: 6px;
+  cursor: col-resize;
+  transition: border-color var(--fast) var(--ease);
+  touch-action: none;
+}
+
+.onLeft {
+  border-left: 1px solid var(--line);
+}
+
+.onRight {
+  border-right: 1px solid var(--line);
+}
+
+.onLeft:hover,
+.onLeft:focus-visible {
+  border-left-color: var(--accent);
+  outline: none;
+}
+
+.onRight:hover,
+.onRight:focus-visible {
+  border-right-color: var(--accent);
+  outline: none;
+}

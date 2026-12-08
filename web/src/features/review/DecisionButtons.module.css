@@ -1,0 +1,11 @@
+/* The mockup's button row on a card: right side of the top row, 6px apart, wraps on a narrow card. */
+
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.enter {
+  animation: var(--pop-in);
+}

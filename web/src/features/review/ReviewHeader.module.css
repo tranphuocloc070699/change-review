@@ -1,0 +1,35 @@
+/* The mockup's header row: a mono number tag, a 16px title, a grey progress line. */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  flex: none;
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--tile);
+  color: var(--mute);
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.progress {
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.spacer {
+  flex: 1 1 0;
+}

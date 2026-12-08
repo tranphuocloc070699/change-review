@@ -1,0 +1,43 @@
+/* A test card's lines, sized as in the mockup's Tests tab. */
+
+.name {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.file {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.checks {
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.missing {
+  font-size: var(--text-md);
+  color: var(--warn);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+.notes {
+  animation: var(--pop-in);
+  font-size: var(--text-sm);
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}

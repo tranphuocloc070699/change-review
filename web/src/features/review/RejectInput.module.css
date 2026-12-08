@@ -1,0 +1,24 @@
+/* A one-line input under the buttons, red edge: you are about to reject. */
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: var(--pop-in);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fail);
+}
+
+.input {
+  height: 36px;
+  border: 1px solid var(--fail-dot);
+  border-radius: var(--radius-md);
+  padding: 0 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--text-md) var(--font-body);
+}

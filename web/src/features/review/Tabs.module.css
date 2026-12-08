@@ -1,0 +1,38 @@
+/* The mockup's tabs: 36px high, 14px, grey until picked; the picked one is ink with a 2px blue underline. */
+
+.list {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.tab {
+  position: relative;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--mute);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--fast) var(--ease);
+  animation: var(--pop-in); /* a file tab or the Report tab appears */
+}
+
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}

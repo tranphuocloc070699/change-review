@@ -1,0 +1,55 @@
+/* The mockup's .btn: 32px pill, 13px weight 500, icon + text; presses down a little. */
+
+.button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--fast) var(--ease),
+    opacity var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ink {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.ink:hover:not(:disabled) {
+  background: var(--ink-2);
+}
+
+.soft {
+  background: var(--press);
+  color: var(--ink);
+}
+
+.soft:hover:not(:disabled) {
+  background: var(--press-hover);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--hover);
+}

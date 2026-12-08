@@ -1,0 +1,20 @@
+/* The terminal fills the chat column under its title; xterm draws inside .screen. */
+
+.terminal {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  background: var(--canvas);
+  padding: 8px 4px 8px 12px;
+  animation: var(--slide-in); /* plays each time it shows again: display none -> flex restarts it */
+}
+
+.terminal[hidden] {
+  display: none;
+}
+
+.screen {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
