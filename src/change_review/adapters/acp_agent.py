@@ -25,6 +25,7 @@ from acp.schema import (
     TextContentBlock,
 )
 
+from change_review import __version__
 from change_review.adapters.agent_queue import QueuedOutput
 from change_review.core.agents import AgentSetup
 from change_review.core.errors import ActionRefused
@@ -117,7 +118,7 @@ class _Session:
                 await conn.initialize(
                     protocol_version=PROTOCOL_VERSION,
                     client_capabilities=ClientCapabilities(),
-                    client_info=Implementation(name="change-review", version="0.1.0"),
+                    client_info=Implementation(name="change-review", version=__version__),
                 )
                 session = await conn.new_session(cwd=str(self.folder), mcp_servers=[])
                 # step 3

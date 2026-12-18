@@ -3,6 +3,7 @@
 These tests run real commands (`uv`, `just`) in the repo folder, the same way you would type them.
 """
 
+import re
 import subprocess
 import zipfile
 from pathlib import Path
@@ -42,13 +43,22 @@ def test_version_command() -> None:
     )
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "change-review 0.1.0"
+    assert result.stdout.strip() == f"change-review {_version_in_source()}"  # "change-review 0.1.1"
 
 
 def test_package_imports() -> None:
     import change_review
 
-    assert change_review.__version__ == "0.1.0"
+    assert change_review.__version__ == _version_in_source()
+    assert re.fullmatch(r"\d+\.\d+\.\d+", change_review.__version__)  # "0.1.1": `just release` bumps it
+
+
+def _version_in_source() -> str:
+    """The version `just release` wrote: "0.1.1", from `__version__ = "0.1.1"` in src/change_review/__init__.py."""
+    text = (REPO / "src/change_review/__init__.py").read_text()
+    found = re.search(r'^__version__ = "([^"]+)"', text, re.MULTILINE)
+    assert found is not None
+    return found.group(1)
 
 
 def test_wheel_has_page(tmp_path: Path) -> None:
