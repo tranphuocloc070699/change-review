@@ -31,3 +31,7 @@ docs/*
 !docs/review.schema.json
 AGENTS.md
 CLAUDE.md
+
+# Secrets (PyPI token) and macOS folder files
+.env
+.DS_Store

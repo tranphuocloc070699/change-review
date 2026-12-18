@@ -4,8 +4,8 @@ class ChangeReview < Formula
 
   desc "Local page to understand and test what changed in your project, from git diff"
   homepage "https://github.com/tranphuocloc070699/change-review"
-  url "https://files.pythonhosted.org/packages/source/c/change-review/change_review-0.1.0.tar.gz"
-  sha256 "7d82d64c84af74c0564f2d1c68f7e5ca262a3d47bab9ef4bcf43d19584563eea"
+  url "https://files.pythonhosted.org/packages/25/01/461e33675906078e5269881190139cc727a5b38940b71f4b8f77d5028375/change_review-0.1.0.tar.gz"
+  sha256 "8d661aa40f59f5b6394a08b3c0f58fde3fdc9dccd56abb0087c149bdc5c09ce6"
   license "MIT"
 
   depends_on "uv" => :build

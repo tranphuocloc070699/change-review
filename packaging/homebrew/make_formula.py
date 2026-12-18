@@ -9,20 +9,22 @@ same versions as our tests ran with.
 
 Steps:
 1. Read the version from src/change_review/__init__.py and find its sdist in dist/.
-2. Take the sdist's sha256: the formula checks it against PyPI's file.
+2. Take the sdist's sha256, and find PyPI's URL for that same file (`brew audit` wants that URL, not /source/).
 3. Export uv.lock without dev packages, as a requirements list with hashes.
 4. Put both into the formula template and write the .rb file.
 """
 
 import hashlib
+import json
 import re
 import subprocess
+import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
 REPO = HERE.parents[1]
 FORMULA = HERE / "change-review.rb"
-PYPI_SDIST = "https://files.pythonhosted.org/packages/source/c/change-review/change_review-{version}.tar.gz"
+PYPI_RELEASE = "https://pypi.org/pypi/change-review/{version}/json"  # the release's files, with their own URLs
 
 TEMPLATE = """\
 # Made by `just formula` in the change-review repo: change packaging/homebrew/make_formula.py there, not this file.
@@ -71,12 +73,27 @@ def main() -> None:
     requirements = locked_requirements()
     FORMULA.write_text(
         TEMPLATE.format(
-            url=PYPI_SDIST.format(version=version),
+            url=pypi_sdist_url(version, sha256),
             sha256=sha256,
             requirements=indent(requirements, "      "),
         )
     )
     print(f"wrote {FORMULA.relative_to(REPO)}: change-review {version}, sdist sha256 {sha256}")
+
+
+def pypi_sdist_url(version: str, sha256: str) -> str:
+    """PyPI's URL of the sdist: "https://files.pythonhosted.org/packages/ab/cd/.../change_review-0.1.0.tar.gz".
+
+    Not on PyPI, or PyPI has a different file -> stop: the formula would fail its checksum.
+    """
+    with urllib.request.urlopen(PYPI_RELEASE.format(version=version), timeout=30) as answer:
+        files = json.load(answer)["urls"]  # [{"packagetype": "sdist", "url": ..., "digests": {"sha256": ...}}]
+    for file in files:
+        if file["packagetype"] == "sdist":
+            if file["digests"]["sha256"] != sha256:
+                raise SystemExit(f"PyPI's sdist of {version} is not the one in dist/: different sha256.")
+            return str(file["url"])
+    raise SystemExit(f"change-review {version} has no sdist on PyPI: upload it first (uv publish).")
 
 
 def read_version() -> str:
