@@ -1,4 +1,4 @@
-"""M8 gate: ask a CLI agent about the change; its edits show on the card (PLAN section 7, M8).
+"""M8 gate: ask a CLI agent about the change; its edits show in the diff (PLAN section 7, M8; M27).
 
 Every test uses tests/fixtures/fake_agent.py (the sample project's change-review.toml points at it): no real AI runs.
 """
@@ -12,56 +12,53 @@ from fastapi.testclient import TestClient
 from playwright.sync_api import Page, expect
 
 from change_review.actions.chat import ask_chat
-from change_review.actions.review_context import ReviewContext, open_review
-from change_review.actions.step_actions import move_step
-from change_review.core.chat_prompt import EDIT_RULE, build_chat_prompt
-from change_review.core.errors import ActionRefused, StepNotFound
-from change_review.core.models import Review
-from helpers import NOTES, login, review_json, step
+from change_review.actions.review_context import ReviewContext
+from change_review.actions.sources import open_commit, open_work
+from change_review.core.chat_prompt import EDIT_RULE, READ_ONLY_RULE
+from change_review.core.errors import ActionRefused
+from helpers import NOTES, commit_all, login
 
 pytestmark = pytest.mark.ai_generated
 
 REVIEW = f"{NOTES}/004-maven-tests.review.json"
-HISTORY = ".change-review/chat/004.jsonl"
+HISTORY = ".change-review/chat/work-004.jsonl"
 
 
 def _context(project: Path) -> ReviewContext:
-    return open_review(project, "004")
+    return open_work(project).context
 
 
-def _ask(project: Path, message: str, step_id: str | None = None) -> str:
-    return "".join(ask_chat(_context(project), message, step_id))
-
-
-def _review(project: Path) -> Review:
-    return Review.model_validate_json((project / REVIEW).read_text())
-
-
-def _accept(project: Path, step_id: str) -> None:
-    context = _context(project)
-    move_step(context, step_id, "accept", context.store.load(context.review_path).version)
+def _ask(project: Path, message: str) -> str:
+    return "".join(ask_chat(_context(project), message))
 
 
 # A8.1
 def test_prompt_has_files_and_rule(project: Path) -> None:
-    prompt = build_chat_prompt(
-        prompt_text="You answer questions about one change.",
-        review=_review(project),
-        review_file=REVIEW,
-        goal_files=["docs/pieces/README.md"],
-        ai_dir="docs/project-files",
-        step_id="maven",
-        history=[],
-        message="why a parser?",
-    )
+    prompt = _ask(project, "echo-prompt")
 
     assert "docs/pieces/README.md" in prompt
     assert f"{NOTES}/004-maven-tests.md" in prompt
     assert REVIEW in prompt
-    assert "docs/project-files/src/app/maven.py" in prompt
-    assert "docs/project-files/src/app/base.py" not in prompt  # only the pointed step
+    assert "`src/app/maven.py`" in prompt
+    assert "`src/app/base.py`" in prompt  # every changed file
     assert EDIT_RULE in prompt
-    assert prompt.rstrip().endswith("why a parser?")
+    assert prompt.rstrip().endswith("echo-prompt")
+
+
+def test_chat_edits_the_project_file(project: Path) -> None:
+    _ask(project, "edit src/app/maven.py")
+
+    assert (project / "src/app/maven.py").read_text().startswith("# rewritten in chat\n")
+
+
+def test_commit_is_read_only_for_the_chat(project: Path) -> None:
+    commit_all(project, "Add MavenAdapter")
+
+    prompt = "".join(ask_chat(open_commit(project, "HEAD").context, "echo-prompt"))
+
+    assert EDIT_RULE not in prompt
+    assert READ_ONLY_RULE.split("{folder}")[0] in prompt
+    assert "`.change-review/worktrees/commit-" in prompt
 
 
 # A8.2
@@ -95,37 +92,6 @@ def test_chat_prompt_via_stdin(project: Path) -> None:
 
     assert "echo-prompt" in answer
     assert "Files to read:" in answer
-
-
-# A8.5
-def test_chat_edit_with_note(project: Path) -> None:
-    _accept(project, "maven")
-    edits_before = len(_review(project).steps[1].edits)
-
-    _ask(project, "edit-note maven")
-
-    maven = _review(project).steps[1]
-    assert maven.status == "open"
-    assert len(maven.edits) == edits_before + 1
-    assert maven.edits[-1].what == "rewrote it in chat"
-
-
-# A8.6
-def test_chat_edit_safety_net(project: Path) -> None:
-    _accept(project, "maven")
-
-    _ask(project, "edit-silent maven")
-
-    maven = _review(project).steps[1]
-    assert maven.status == "open"
-    assert maven.edits[-1].what == "changed in chat (no note given)"
-
-
-# A8.7
-def test_chat_touch_project_warns(project: Path) -> None:
-    answer = _ask(project, "touch-project")
-
-    assert answer.rstrip().endswith("Warning: the chat agent changed project files: src/app/maven.py")
 
 
 # A8.8
@@ -187,23 +153,6 @@ def test_chat_settings_round_trip(client: TestClient, project: Path) -> None:
     assert 'test_command = ["' in toml
 
 
-# A8.17
-def test_chat_old_change_refused(client: TestClient, project: Path) -> None:
-    (project / NOTES / "010-later.review.json").write_text(review_json(change="010", steps=[step()]))
-    login(client)
-
-    response = client.post("/api/chat", json={"message": "touch-project"})
-
-    assert response.status_code == 409
-    assert "010" in response.json()["detail"]
-    assert (project / "src/app/maven.py").read_text() == (project / "docs/project-files/src/app/maven.py").read_text()
-
-
-def test_unknown_step_is_refused(project: Path) -> None:
-    with pytest.raises(StepNotFound, match="nope"):
-        ask_chat(_context(project), "hello", "nope")
-
-
 def test_refusal_comes_before_streaming(project: Path) -> None:
     (project / "change-review.toml").write_text('[chat]\ncommand = ["no-such-agent"]\n')
 
@@ -231,15 +180,13 @@ def test_e2e_chat_answer(page: Page, live_server: str) -> None:
 @pytest.mark.e2e
 def test_e2e_chat_edit_updates_card(page: Page, live_server: str) -> None:
     page.goto(live_server)
-    card = page.get_by_role("article", name="MavenAdapter")
-    card.get_by_role("button", name="Accept: copy into the project").click()
-    expect(card.get_by_text("Copied to project", exact=True)).to_be_visible()
+    code = page.get_by_role("article", name="src/app/maven.py").get_by_role("group", name="Code")
+    expect(code.locator("[data-sign]").first).to_be_visible()
+    expect(code).not_to_contain_text("# rewritten in chat")
 
-    _send(page, "edit-silent maven")
+    _send(page, "edit src/app/maven.py")
 
-    expect(card.get_by_text("changed in chat (no note given)")).to_be_visible()
-    expect(card.get_by_role("button", name="Accept: copy into the project")).to_be_visible()
-    expect(page.get_by_role("button", name="Done, send to agent")).to_be_disabled()
+    expect(code.locator("[data-sign='+']").filter(has_text="# rewritten in chat")).to_have_count(1)
 
 
 # A8.14
@@ -281,19 +228,6 @@ def test_e2e_resize_chat(page: Page, live_server: str) -> None:
     for _ in range(80):
         edge.press("ArrowRight")
     expect(edge).to_have_attribute("aria-valuenow", "200")
-
-
-# A8.16
-@pytest.mark.e2e
-def test_e2e_ask_about_step(page: Page, live_server: str) -> None:
-    page.goto(live_server)
-
-    card = page.get_by_role("article", name="Register the adapter")
-    card.get_by_role("button", name="Ask about this step").click()
-    expect(page.get_by_role("button", name="Stop asking about init")).to_be_visible()
-    _send(page, "echo-prompt")
-
-    expect(page.get_by_role("log", name="Chat messages")).to_contain_text("docs/project-files/src/app/__init__.py")
 
 
 def test_history_file_is_json_lines(project: Path) -> None:

@@ -1,0 +1,14 @@
+/* The green + and red − counts next to a file's path. */
+
+.stats {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.added {
+  color: var(--pass);
+}
+
+.removed {
+  color: var(--fail);
+}

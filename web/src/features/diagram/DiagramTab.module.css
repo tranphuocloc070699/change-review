@@ -1,0 +1,89 @@
+/* Two columns (mockup Diagram.png): the map, then the questions; one column when the tab is very narrow.
+
+   The frame fills the tab's panel, so each column can have the full height: the questions scroll on their own (like
+   the code), and the map or the code stays still. When a question's lines open, the code takes the map's place and
+   its column grows from 1fr to 1.4fr: the width slides (a transition on the grid's columns), so the questions
+   re-wrap smoothly instead of jumping, and the code fades in. */
+
+.frame {
+  container-type: inline-size; /* the @container rule below asks how wide the tab is, not the window */
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto; /* only used in one column, where the whole tab scrolls */
+}
+
+.tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); /* questions never narrower than 300px */
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+  height: 100%;
+  align-items: start;
+  animation: var(--fade-in); /* only fades: a slide-up would stick out and flash scrollbars (round 7) */
+  transition: grid-template-columns var(--slow) var(--ease);
+}
+
+.tab[data-code="true"] {
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); /* same shape as above, so the change can slide */
+}
+
+.swap {
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto; /* a tall map scrolls in its own column, not in the frame (round 7: no second scrollbar) */
+  animation: var(--fade-in);
+}
+
+.code {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+
+.backs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.questions {
+  align-self: stretch; /* the full height, then its own scroll */
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px 4px;
+}
+
+/* Narrow (the map would get less than about 240px): one column, and the whole tab scrolls in the frame. */
+@container (width < 564px) {
+  .tab,
+  .tab[data-code="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    height: auto;
+  }
+
+  .swap,
+  .questions {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.path {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.none,
+.empty {
+  margin: 0 0 16px;
+  font-size: var(--text-md);
+  color: var(--mute);
+}

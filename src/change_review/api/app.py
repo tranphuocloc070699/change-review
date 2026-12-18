@@ -17,7 +17,20 @@ from change_review import __version__
 from change_review.actions.events import watch_review_files
 from change_review.api.deps import AppDeps
 from change_review.api.error_handler import add_error_handlers
-from change_review.api.routes import chat, done, events, files, page, review, run, settings, steps, terminal, tests
+from change_review.api.routes import (
+    changes,
+    chat,
+    diagram,
+    events,
+    files,
+    notes,
+    page,
+    picks,
+    review,
+    run,
+    settings,
+    terminal,
+)
 from change_review.api.security import ALLOWED_HOSTS, SecurityHeaders, require_token
 
 
@@ -43,7 +56,7 @@ def _wired_app() -> FastAPI:
     """Everything but the deps.
 
     Steps:
-    1. Watch the review files while the server runs (`_lifespan`).
+    1. Watch the change's files while the server runs (`_lifespan`).
     2. Refuse any Host header but 127.0.0.1 and localhost (DNS rebinding) -> 400. Security headers on every answer.
     3. Turn every error into one problem+json shape.
     4. Every /api route needs the token cookie; the page and its assets come last.
@@ -60,13 +73,14 @@ def _wired_app() -> FastAPI:
     api = APIRouter(prefix="/api", dependencies=[Depends(require_token)])
     api.include_router(review.router)
     api.include_router(events.router)
-    api.include_router(steps.router)
-    api.include_router(tests.router)
     api.include_router(run.router)
-    api.include_router(done.router)
     api.include_router(chat.router)
     api.include_router(settings.router)
     api.include_router(files.router)
+    api.include_router(diagram.router)
+    api.include_router(changes.router)
+    api.include_router(picks.router)
+    api.include_router(notes.router)
     app.include_router(api)
     # The terminal's WebSocket checks the token and the Origin itself, before it opens (routes/terminal.py).
     app.include_router(terminal.router, prefix="/api")
@@ -78,14 +92,14 @@ def _wired_app() -> FastAPI:
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """While the server runs: the event hub knows the server's loop, and a task watches the review files.
+    """While the server runs: the event hub knows the server's loop, and a task watches the change's files.
 
     TestClient without `with` never runs this, so API tests have no watcher; the browser tests' real server has one.
     """
     deps: AppDeps = app.state.deps
     deps.events.start(asyncio.get_running_loop())
     stop = asyncio.Event()
-    watcher = asyncio.create_task(watch_review_files(deps.context, deps.events, stop))
+    watcher = asyncio.create_task(watch_review_files(deps.context, deps.events, stop, shown=deps.shown))
     yield
     stop.set()
     await watcher

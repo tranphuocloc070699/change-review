@@ -1,0 +1,51 @@
+/* The slot of a side panel (M30): its width slides between the panel's own width and 0. */
+
+.slot {
+  flex: none;
+  display: flex;
+  height: 100vh;
+}
+
+/* `interpolate-size` lets the width slide to and from `auto` (the panel keeps its own, resizable width); a browser
+   without it just switches. Hiding, `visibility` waits for the slide to end; showing, it comes back at once. */
+.clip {
+  display: flex;
+  overflow: hidden;
+  width: auto;
+  interpolate-size: allow-keywords;
+  transition:
+    width var(--slow) var(--ease),
+    visibility 0s;
+}
+
+.clip[data-hidden="true"] {
+  width: 0;
+  visibility: hidden;
+  transition:
+    width var(--slow) var(--ease),
+    visibility 0s linear var(--slow);
+}
+
+/* 12px on the page's edge: the way back for a hidden panel. */
+.strip {
+  flex: none;
+  width: 12px;
+  padding: 0;
+  border: 0;
+  background: var(--sidebar);
+  color: var(--mute);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  animation: var(--fade-in);
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.strip:hover,
+.strip:focus-visible {
+  background: var(--hover);
+  color: var(--ink);
+  outline: none;
+}

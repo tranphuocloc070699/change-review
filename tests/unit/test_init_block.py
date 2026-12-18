@@ -2,7 +2,7 @@
 
 import pytest
 
-from change_review.actions.init_project import END, START, with_block
+from change_review.actions.init_project import END, START, with_block, without_block
 
 pytestmark = pytest.mark.ai_generated
 
@@ -25,3 +25,13 @@ def test_twice_is_the_same_as_once() -> None:
     once = with_block("top\n", "rules")
 
     assert with_block(once, "rules") == once
+
+
+def test_without_block_undoes_with_block() -> None:
+    for text in ["", "top\n", "top\nno newline", f"top\n{START}\nold\n{END}\nbottom\n"]:
+        added = with_block(text, "rules")
+
+        removed = without_block(added)
+
+        assert START not in removed
+        assert removed.strip() == without_block(text).strip()

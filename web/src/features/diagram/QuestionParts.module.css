@@ -1,0 +1,33 @@
+/* The part's head (M31): its name, how many you answered, Previous / Next part. */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.count {
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.nav {
+  display: inline-flex;
+  gap: 4px;
+}

@@ -1,178 +1,111 @@
 {
   "$defs": {
-    "DoneSignal": {
-      "description": "You clicked Done: the report it sent. Kept in the file so a restart still shows it (M9).",
-      "properties": {
-        "report": {
-          "title": "Report",
-          "type": "string"
-        },
-        "at": {
-          "title": "At",
-          "type": "string"
-        }
-      },
-      "required": [
-        "report",
-        "at"
-      ],
-      "title": "DoneSignal",
-      "type": "object"
-    },
-    "Edit": {
+    "LineNote": {
       "additionalProperties": true,
+      "description": "A note beside one line of code in the file view, \"Explain lines\" (M18).",
       "properties": {
-        "by": {
-          "const": "chat",
-          "title": "By",
-          "type": "string"
-        },
-        "what": {
-          "title": "What",
-          "type": "string"
-        }
-      },
-      "required": [
-        "by",
-        "what"
-      ],
-      "title": "Edit",
-      "type": "object"
-    },
-    "RunResult": {
-      "properties": {
-        "exit_code": {
-          "title": "Exit Code",
-          "type": "integer"
-        },
-        "summary": {
-          "title": "Summary",
-          "type": "string"
-        },
-        "output": {
-          "title": "Output",
-          "type": "string"
-        },
-        "seconds": {
-          "title": "Seconds",
-          "type": "number"
-        },
-        "finished_at": {
-          "title": "Finished At",
-          "type": "string"
-        }
-      },
-      "required": [
-        "exit_code",
-        "summary",
-        "output",
-        "seconds",
-        "finished_at"
-      ],
-      "title": "RunResult",
-      "type": "object"
-    },
-    "Step": {
-      "additionalProperties": true,
-      "properties": {
-        "id": {
-          "title": "Id",
-          "type": "string"
-        },
         "file": {
           "title": "File",
           "type": "string"
         },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "note"
+      ],
+      "title": "LineNote",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": true,
+      "description": "One question of the Diagram tab (M18). Line numbers are lines of the file after the change.",
+      "properties": {
         "kind": {
           "enum": [
-            "new",
-            "changed"
+            "goal",
+            "trace",
+            "why",
+            "what_if",
+            "test",
+            "language",
+            "system_design"
           ],
           "title": "Kind",
           "type": "string"
         },
-        "title": {
-          "title": "Title",
-          "type": "string"
-        },
-        "purpose": {
-          "title": "Purpose",
-          "type": "string"
-        },
-        "how": {
-          "title": "How",
-          "type": "string"
-        },
-        "status": {
-          "default": "open",
-          "enum": [
-            "open",
-            "accepted",
-            "typed",
-            "rejected"
-          ],
-          "title": "Status",
-          "type": "string"
-        },
-        "edits": {
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/Edit"
-          },
-          "title": "Edits",
-          "type": "array"
-        },
-        "reason": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Reason"
-        }
-      },
-      "required": [
-        "id",
-        "file",
-        "kind",
-        "title",
-        "purpose",
-        "how"
-      ],
-      "title": "Step",
-      "type": "object"
-    },
-    "TestEntry": {
-      "additionalProperties": true,
-      "properties": {
-        "name": {
-          "title": "Name",
-          "type": "string"
-        },
         "file": {
           "title": "File",
           "type": "string"
         },
-        "checks": {
-          "title": "Checks",
-          "type": "string"
-        },
-        "status": {
-          "default": "open",
-          "enum": [
-            "open",
-            "accepted",
-            "typed",
-            "rejected"
+        "lines": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
           ],
-          "title": "Status",
+          "title": "Lines",
+          "type": "array"
+        },
+        "question": {
+          "title": "Question",
           "type": "string"
         },
-        "reason": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "common_mistake": {
+          "title": "Common Mistake",
+          "type": "string"
+        },
+        "choices": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Choices",
+          "type": "array"
+        },
+        "correct": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Correct",
+          "type": "array"
+        },
+        "pick": {
+          "default": "one",
+          "enum": [
+            "one",
+            "many"
+          ],
+          "title": "Pick",
+          "type": "string"
+        },
+        "workflow": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Workflow",
+          "type": "array"
+        },
+        "feature": {
           "anyOf": [
             {
               "type": "string"
@@ -182,15 +115,30 @@
             }
           ],
           "default": null,
-          "title": "Reason"
+          "title": "Feature"
+        },
+        "takeaway": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Takeaway"
         }
       },
       "required": [
-        "name",
+        "kind",
         "file",
-        "checks"
+        "lines",
+        "question",
+        "answer",
+        "common_mistake"
       ],
-      "title": "TestEntry",
+      "title": "Question",
       "type": "object"
     }
   },
@@ -209,48 +157,26 @@
       "title": "Version",
       "type": "integer"
     },
-    "steps": {
+    "questions": {
+      "default": [],
       "items": {
-        "$ref": "#/$defs/Step"
+        "$ref": "#/$defs/Question"
       },
-      "title": "Steps",
+      "title": "Questions",
       "type": "array"
     },
-    "tests": {
+    "line_notes": {
+      "default": [],
       "items": {
-        "$ref": "#/$defs/TestEntry"
+        "$ref": "#/$defs/LineNote"
       },
-      "title": "Tests",
+      "title": "Line Notes",
       "type": "array"
-    },
-    "last_run": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/RunResult"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null
-    },
-    "done": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/DoneSignal"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null
     }
   },
   "required": [
     "change",
-    "title",
-    "steps",
-    "tests"
+    "title"
   ],
   "title": "Review",
   "type": "object"

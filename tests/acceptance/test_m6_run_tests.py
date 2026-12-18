@@ -5,6 +5,7 @@ through the API; A6.9-A6.10 click in a real browser.
 """
 
 import dataclasses
+import itertools
 import sys
 import threading
 from pathlib import Path
@@ -13,10 +14,11 @@ import pytest
 from fastapi.testclient import TestClient
 from playwright.sync_api import Page, expect
 
-from change_review.actions.review_context import ReviewContext, open_review
+from change_review.actions.review_context import ReviewContext
 from change_review.actions.run_tests import run_tests
+from change_review.actions.sources import open_work
 from change_review.core.errors import ActionRefused
-from helpers import login
+from helpers import login, watch_frames
 
 pytestmark = pytest.mark.ai_generated
 
@@ -41,7 +43,7 @@ def failing_tests(project: Path) -> None:
 
 
 def _with_command(project: Path, command: list[str], timeout: int = 600) -> ReviewContext:
-    context = open_review(project, "004")
+    context = open_work(project).context
     settings = context.settings.model_copy(update={"test_command": command, "test_timeout": timeout})
     return dataclasses.replace(context, settings=settings)
 
@@ -84,8 +86,11 @@ def test_run_in_project_folder(project: Path) -> None:
 def test_run_command_not_found(project: Path) -> None:
     context = _with_command(project, ["no-such-cmd", "test"])
 
-    with pytest.raises(ActionRefused, match="no-such-cmd not found"):
-        run_tests(context)
+    result = run_tests(context)
+
+    # M33: no refusal any more; the run panel shows the hint with a Retry button
+    assert result.hint == "no-such-cmd not found. Install it, or set test_command in change-review.toml."
+    assert result.exit_code == -1
 
 
 # A6.5
@@ -145,10 +150,17 @@ def test_e2e_run_tests(page: Page, live_server: str) -> None:
 
     summary = page.get_by_role("status", name="Test run")
     expect(summary).to_contain_text("2 passed in 0.01s")
-    expect(summary.get_by_text("2 passed in 0.01s")).to_have_attribute("data-tone", "pass")
+    expect(summary.get_by_text("2 passed in 0.01s", exact=True)).to_have_attribute("data-tone", "pass")
     expect(page.get_by_text("2 passed in 0.01s", exact=True).last).to_be_visible()
     page.get_by_role("button", name="Show output").click()
     expect(page.get_by_role("region", name="Test output")).to_contain_text("..")
+    # M17: it folds shut with a transition, so it stays in the page, out of reach (inert) and 0 px tall
+    page.get_by_role("button", name="Hide output").click()
+    output = page.get_by_role("region", name="Test output", include_hidden=True)
+    fold = page.locator("[data-open]").filter(has=output).last  # the output's fold, inside the run box's (round 7)
+    expect(fold).to_have_attribute("data-open", "false")
+    expect(fold).to_have_attribute("inert", "")
+    expect(page.get_by_role("region", name="Test output")).to_be_hidden()
 
 
 # A6.10
@@ -160,4 +172,23 @@ def test_e2e_run_tests_fail(page: Page, failing_tests: None, live_server: str) -
     page.get_by_role("menuitem", name="Run tests").click()
 
     summary = page.get_by_role("status", name="Test run")
-    expect(summary.get_by_text("1 failed, 1 passed in 0.02s")).to_have_attribute("data-tone", "fail")
+    expect(summary.get_by_text("1 failed, 1 passed in 0.02s", exact=True)).to_have_attribute("data-tone", "fail")
+
+
+# A6.11 (user, 2026-12-09, round 7): the run box grows open, so the tabs under it slide down instead of jumping
+@pytest.mark.e2e
+def test_e2e_run_box_grows(page: Page, live_server: str) -> None:
+    page.goto(live_server)
+    expect(page.get_by_role("tablist")).to_be_visible()
+    expect(page.get_by_role("status", name="Test run")).to_be_hidden()  # shut, 0 px tall, before the first run
+    page.get_by_role("button", name="More actions").click()
+
+    frames = watch_frames(
+        page, lambda: page.get_by_role("menuitem", name="Run tests").click(), ['[role="tablist"]'], ms=900
+    )
+
+    tops = [frame["tops"][0] for frame in frames if frame["tops"][0] is not None]
+    steps = [abs(after - before) for before, after in itertools.pairwise(tops)]
+    assert tops[-1] - tops[0] > 20  # the tabs did move down, by the box's height
+    assert max(steps) <= 20, steps  # in small steps, never one jump
+    expect(page.get_by_role("status", name="Test run")).to_contain_text("2 passed in 0.01s")

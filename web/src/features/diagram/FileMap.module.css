@@ -1,0 +1,125 @@
+/* The map panel (mockup Diagram.png, left): a bordered box, the title and subtitle, then React Flow. Its colors
+   are tokens, so both themes match the page. */
+
+.map {
+  position: relative; /* holds the hidden import list (.hidden): else it can reach past the window (M25) */
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0 0 12px;
+  font-size: var(--text-md);
+  color: var(--mute);
+}
+
+/* React Flow's colors, from tokens.css, so both themes match the page. */
+.flow {
+  --xy-background-color: transparent;
+  --xy-edge-label-background-color: var(--bg);
+  --xy-edge-label-color: var(--mute);
+  --xy-attribution-background-color: transparent;
+  --xy-controls-button-background-color: var(--bg);
+  --xy-controls-button-background-color-hover: var(--hover);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-controls-box-shadow: none;
+  min-height: 240px;
+  border-radius: var(--radius-md);
+}
+
+.flow :global(.react-flow__node-file) {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+.flow :global(.react-flow__controls) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* Our zoom buttons use lucide's line icons: React Flow fills its own icons, so these stay unfilled and a bit bigger. */
+.flow :global(.react-flow__controls-button) svg {
+  fill: none;
+  max-width: 14px;
+  max-height: 14px;
+}
+
+.flow :global(.react-flow__controls-button) {
+  transition: background var(--fast) var(--ease);
+}
+
+/* The plain SVG map's rules (kept with its commented-out code in FileMap.tsx):
+.scroll {
+  overflow-x: auto;
+}
+
+( As wide as the column, between 80% and 100% of its real size (min-width and max-width are set inline); the height
+   follows. )
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.slot {
+  overflow: visible; ( a box with a long path or a note grows past BOX_HEIGHT instead of being cut )
+}
+
+.arrow,
+.arrowBlue {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  transition: stroke var(--fast) var(--ease);
+}
+
+.arrowBlue {
+  stroke: var(--accent);
+}
+
+.headGrey {
+  fill: var(--line-2);
+}
+
+.headBlue {
+  fill: var(--accent);
+}
+
+( The imported names, halfway along the arrow; a stroke in the page color under the letters clears the line. )
+.label {
+  fill: var(--mute);
+  stroke: var(--bg);
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+*/
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

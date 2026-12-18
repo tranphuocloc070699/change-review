@@ -1,9 +1,9 @@
-// The "/" command menu above the chat input: /clear, and /terminal (your shell) and /chat to switch the column (M13).
+// The "/" command menu above the chat input: /clear, and /t (your shell) and /chat to switch the column (M13, M16).
 import { Eraser, MessageSquare, SquareTerminal } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./SlashMenu.module.css";
 
-export type Command = "/clear" | "/terminal" | "/chat";
+export type Command = "/clear" | "/t" | "/chat";
 
 type Props = {
   filter: string; // what you typed: "/", "/te"
@@ -13,16 +13,24 @@ type Props = {
 const ICON = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
 
 export const COMMANDS: { name: Command; help: string; icon: ReactNode }[] = [
-  { name: "/clear", help: "Forget this change's chat", icon: <Eraser {...ICON} /> },
   {
-    name: "/terminal",
-    help: "A new terminal in the project folder",
+    name: "/clear",
+    help: "Forget this change's chat",
+    icon: <Eraser {...ICON} />,
+  },
+  {
+    name: "/t",
+    help: "A terminal in the project folder (Ctrl+`)",
     icon: <SquareTerminal {...ICON} />,
   },
-  { name: "/chat", help: "Back to the chat", icon: <MessageSquare {...ICON} /> },
+  {
+    name: "/chat",
+    help: "Back to the chat (Ctrl+`)",
+    icon: <MessageSquare {...ICON} />,
+  },
 ];
 
-/** "/terminal" -> "/terminal"; "hello" or "/nope" -> null. */
+/** "/t" -> "/t"; "hello" or "/nope" -> null. */
 export function commandOf(text: string): Command | null {
   for (const command of COMMANDS) {
     if (command.name === text) {

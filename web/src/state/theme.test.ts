@@ -1,6 +1,6 @@
-// resolveTheme: "system" follows the system; a pinned choice wins over it. crossFades: when a switch fades (M14).
+// resolveTheme: "system" follows the system; a pinned choice wins over it. choiceFrom: dark until you pick. crossFades: when a switch fades (M14).
 import { describe, expect, it } from "vitest";
-import { crossFades, resolveTheme } from "./theme";
+import { choiceFrom, crossFades, resolveTheme } from "./theme";
 
 describe("resolveTheme", () => {
   it("follows the system for 'system'", () => {
@@ -11,6 +11,17 @@ describe("resolveTheme", () => {
   it("keeps a pinned choice whatever the system says", () => {
     expect(resolveTheme("light", true)).toBe("light");
     expect(resolveTheme("dark", false)).toBe("dark");
+  });
+});
+
+describe("choiceFrom", () => {
+  it("is dark before the first pick", () => {
+    expect(choiceFrom(null)).toBe("dark");
+  });
+
+  it("keeps a saved choice, and drops a value it does not know", () => {
+    expect(choiceFrom("system")).toBe("system");
+    expect(choiceFrom("blue")).toBe("dark");
   });
 });
 

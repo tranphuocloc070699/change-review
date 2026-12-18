@@ -18,7 +18,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from change_review.actions.terminal import terminal_command
 from change_review.settings import ChatSettings, Settings, TerminalSettings
-from helpers import TOKEN
+from helpers import TOKEN, scrollbar_flashes, watch_frames
 
 pytestmark = pytest.mark.ai_generated
 
@@ -130,8 +130,8 @@ def test_e2e_slash_terminal(page: Page, live_server: str) -> None:
     page.goto(live_server)
     box = page.get_by_role("textbox", name="Message")
 
-    box.fill("/terminal")
-    page.get_by_role("menuitem", name="/terminal").click()
+    box.fill("/t")
+    page.get_by_role("menuitem", name="/t", exact=True).click()
 
     terminal = page.get_by_role("region", name="Terminal")
     expect(terminal).to_contain_text("fake terminal ready")
@@ -151,7 +151,7 @@ def test_e2e_slash_terminal(page: Page, live_server: str) -> None:
 def test_e2e_terminal_kept_after_back_to_chat(page: Page, live_server: str, project: Path) -> None:
     page.goto(live_server)
     box = page.get_by_role("textbox", name="Message")
-    box.fill("/terminal")
+    box.fill("/t")
     box.press("Enter")
     terminal = page.get_by_role("region", name="Terminal")
     expect(terminal).to_contain_text("fake terminal ready")
@@ -162,7 +162,7 @@ def test_e2e_terminal_kept_after_back_to_chat(page: Page, live_server: str, proj
     pid = (project / ".change-review/terminal.pid").read_text()
 
     page.get_by_role("button", name="Back to chat").click()
-    box.fill("/terminal")
+    box.fill("/t")
     box.press("Enter")
 
     expect(terminal).to_contain_text("you said: first")
@@ -171,3 +171,46 @@ def test_e2e_terminal_kept_after_back_to_chat(page: Page, live_server: str, proj
     page.keyboard.press("Enter")
     expect(terminal).to_contain_text("you said: second")
     assert (project / ".change-review/terminal.pid").read_text() == pid  # the same process, not a new one
+
+
+# user, 2026-12-09: switching chat <-> terminal must not move the column (the top bar kept one height)
+@pytest.mark.e2e
+def test_e2e_chat_and_terminal_same_top(page: Page, live_server: str) -> None:
+    page.goto(live_server)
+    chat = page.get_by_role("complementary", name="Chat")
+    settings = chat.get_by_role("button", name="Chat settings")
+    before = settings.bounding_box()
+    box = page.get_by_role("textbox", name="Message")
+
+    box.fill("/t")
+    box.press("Enter")
+    expect(page.get_by_role("region", name="Terminal")).to_contain_text("fake terminal ready")
+    terminal_top = page.get_by_role("region", name="Terminal").bounding_box()
+    page.get_by_role("button", name="Back to chat").click()
+    expect(box).to_be_visible()
+    log_top = page.get_by_role("log", name="Chat messages").bounding_box()
+
+    after = settings.bounding_box()
+    assert before is not None and after is not None
+    assert terminal_top is not None and log_top is not None
+    assert after["y"] == before["y"]
+    assert after["height"] == before["height"]
+    assert terminal_top["y"] == log_top["y"]
+
+
+# A13.12 (user, 2026-12-09, round 7): opening the terminal flashes no scrollbar (xterm 6 shows its own bar on each
+# write or resize, then fades it): the bar stays hidden until the mouse is on the terminal
+@pytest.mark.e2e
+def test_e2e_terminal_no_scroll_flash(page: Page, live_server: str) -> None:
+    page.goto(live_server)
+    box = page.get_by_role("textbox", name="Message")
+    box.fill("/t")
+    page.mouse.move(0, 0)
+    bar = ".xterm-scrollable-element > .scrollbar.vertical"
+
+    frames = watch_frames(page, lambda: box.press("Enter"), selectors=[bar], ms=1200)
+
+    terminal = page.get_by_role("region", name="Terminal")
+    expect(terminal).to_contain_text("fake terminal ready")
+    assert scrollbar_flashes(frames) == []
+    assert max(frame["opacities"][0] or 0 for frame in frames) == 0

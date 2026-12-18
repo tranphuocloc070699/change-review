@@ -13,9 +13,9 @@ router = APIRouter()
 # Plain `def`s: they read files and may run git, so FastAPI runs them in a thread.
 @router.get("/files", response_model=FilesView)
 def get_files(deps: Annotated[AppDeps, Depends(get_deps)]) -> FilesView:
-    return list_files(deps.context)
+    return list_files(deps.shown())
 
 
 @router.get("/files/content", response_model=FileView)
 def get_file(path: str, deps: Annotated[AppDeps, Depends(get_deps)]) -> FileView:
-    return file_view(deps.context, path)
+    return file_view(deps.shown(), path)

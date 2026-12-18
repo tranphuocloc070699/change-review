@@ -1,0 +1,31 @@
+/* The "Updated 10:42:15 · maven.py (your file)" line: small, blue like a hint, slides in by height (ui/Grow). */
+
+.box {
+  flex: none;
+  margin-top: calc(
+    -1 * var(--main-gap, 12px)
+  ); /* shut: no gap of its own in ReviewPage's column */
+}
+
+.line {
+  margin-top: var(
+    --main-gap,
+    12px
+  ); /* open: the gap comes back inside the grow, so it slides in too */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+  font-size: var(--text-sm);
+}
+
+.line svg {
+  flex: none;
+}
+
+.text {
+  animation: var(--fade-in);
+}

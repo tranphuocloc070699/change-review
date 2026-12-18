@@ -1,4 +1,4 @@
-/* The input at the bottom of the chat: mono text after a ">" like a terminal, the chip above it. */
+/* The input at the bottom of the chat: mono text after a ">" like a terminal, the pasted files' chips above it. */
 
 .box {
   position: relative;
@@ -8,6 +8,18 @@
   gap: 6px;
   padding: 10px 14px 14px;
   border-top: 1px solid var(--line);
+}
+
+/* The pasted files (M16), on one line that wraps. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.uploadError {
+  font-size: var(--text-xs);
+  color: var(--fail);
 }
 
 .chip {
@@ -56,6 +68,7 @@
   font-size: var(--text-md);
   line-height: 22px;
   color: var(--ink);
+  overflow-y: auto; /* past 40% of the column the text scrolls (M16) */
 }
 
 .send {

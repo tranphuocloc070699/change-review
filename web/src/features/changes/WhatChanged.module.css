@@ -1,0 +1,78 @@
+/* The header's "What changed" button and its box of the last changes (time · path · kind, one row each). */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.button svg {
+  color: var(--icon);
+}
+
+.button:hover,
+.button:focus-visible {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.box {
+  min-width: 280px;
+}
+
+.title {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mute);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  animation: var(--drop-in); /* animation-delay per row (WhatChanged.tsx) */
+}
+
+.time {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--mute);
+}
+
+.path {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  flex: none;
+  color: var(--mute);
+}
+
+.empty {
+  color: var(--mute);
+}

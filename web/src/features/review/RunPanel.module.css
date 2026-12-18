@@ -1,10 +1,14 @@
 /* The test run line under the header: the summary colored by the exit code, the output in a scrolling box. */
 
-.panel {
+.box {
   flex: none;
+  margin-top: calc(-1 * var(--main-gap, 12px)); /* shut: no gap of its own in ReviewPage's column */
+}
+
+.panel {
+  margin-top: var(--main-gap, 12px); /* open: the gap comes back, inside the grow, so it slides in too */
   display: flex;
   flex-direction: column;
-  gap: 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 6px 10px;
@@ -21,9 +25,10 @@
   flex: 1 1 0;
 }
 
-.running {
-  font-size: var(--text-md);
-  color: var(--mute);
+/* The top line's text swaps in place ("Running…" -> the summary): each new one fades in (RunningLine fades itself). */
+.summary,
+.time {
+  animation: var(--fade-in);
 }
 
 .summary {
@@ -40,13 +45,17 @@
   color: var(--fail);
 }
 
+.summary[data-tone="warn"] {
+  color: var(--warn);
+}
+
 .time {
   font-size: var(--text-sm);
   color: var(--mute);
 }
 
 .output {
-  margin: 0;
+  margin: 6px 0 0; /* the gap under the top line; inside the Grow, so it shuts with it */
   max-height: 320px;
   overflow: auto;
   font-family: var(--font-mono);
@@ -55,4 +64,15 @@
   border-radius: var(--radius-md);
   padding: 10px 12px;
   white-space: pre;
+}
+
+/* M37: the newest 8 lines while tests run, under "Running …": small, grey, one line each. */
+.tail {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--mute);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -1,0 +1,50 @@
+/* The popover box: sits under (or above, data-side="top") its trigger and pops in like a menu (180 ms). Popover.tsx places it. */
+
+.anchor {
+  display: inline-flex;
+}
+
+/* Fixed on <body>, so no scroll box clips it. */
+.tip {
+  position: fixed;
+  z-index: 30;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+  transform-origin: top left;
+  animation: var(--pop-in);
+}
+
+/* Covers the 6px gap above, so the mouse can move from the trigger onto the popover without closing it. */
+.tip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 7px;
+}
+
+/* Above the trigger: it grows from its bottom edge, and the gap cover sits under it. */
+.tip[data-side="top"] {
+  transform-origin: bottom left;
+}
+
+.tip[data-side="top"]::before {
+  top: auto;
+  bottom: -7px;
+}
+
+.tip[hidden] {
+  display: none;
+}

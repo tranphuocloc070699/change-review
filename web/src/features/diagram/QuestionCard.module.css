@@ -1,0 +1,232 @@
+/* A question (mockup Diagram.png, right): the question, the link to the lines, the choices or the workflow's steps,
+   Check. The verdict colors the picked choice, its Why inside it (round 7). */
+
+.card {
+  position: relative; /* holds the hidden status (.hidden): else it sits below the window and the page scrolls (M25) */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.card:last-child {
+  border-bottom: none;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hint {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.choice {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  transition:
+    background var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.choice:hover {
+  background: var(--hover);
+}
+
+/* Picked, not checked: blue. Checked: green or red (data-verdict), every change fades. */
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* :has(...) too, so these win over the blue rule above (same weight, later). */
+.choice[data-verdict="right"]:has(input:checked) {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+
+.choice[data-verdict="wrong"]:has(input:checked) {
+  border-color: var(--fail);
+  background: var(--fail-bg);
+}
+
+/* A right choice you didn't pick: a green dashed edge, so you see what you missed. */
+.choice[data-verdict="missed"] {
+  border-color: var(--pass);
+  border-style: dashed;
+}
+
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.choice[data-verdict="right"] input {
+  accent-color: var(--pass);
+}
+
+.choice[data-verdict="wrong"] input {
+  accent-color: var(--fail);
+}
+
+/* The Why inside the picked choice, lined up with its text (past the radio button). */
+.whyInside .facts {
+  padding: 0 12px 10px 36px;
+}
+
+.whyUnder .facts {
+  padding-top: 4px;
+}
+
+.pick input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.question {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+}
+
+.error {
+  font-size: var(--text-md);
+  color: var(--fail);
+}
+
+.facts {
+  padding: 0 12px 10px 36px;
+}
+
+.whyUnder .facts {
+  padding-top: 4px;
+}
+
+.pick input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.question {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+}
+
+.error {
+  font-size: var(--text-md);
+  color: var(--fail);
+}
+
+.verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 16px;
+  border-left: 2px solid var(--line-2);
+  animation: var(--pop-in);
+}
+
+.right,
+.wrong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.right {
+  color: var(--pass);
+}
+
+.wrong {
+  color: var(--fail);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.facts dt {
+  color: var(--mute);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: var(--text-md);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* "maven.py:11-14" after "Show the code ·" (M31): the place stays in code type, the words in body type. */
+.where {
+  font-family: var(--font-mono);
+}
+
+/* "So: …" after a Check (M31): what the question taught, in a quiet box under the answer. */
+.takeaway {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.card:focus {
+  outline: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}

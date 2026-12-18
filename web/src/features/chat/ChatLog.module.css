@@ -4,10 +4,48 @@
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
+}
+
+.content {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
+}
+
+/* "Jump to latest" (M34): sticks to the bottom edge of the scrolled log; the row has no height, so nothing moves. */
+.jumpRow {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.jump {
+  translate: 0 calc(-100% - 10px);
+  height: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  animation: var(--pop-in);
+}
+
+.jump svg {
+  color: var(--icon);
+}
+
+.jump:hover {
+  background: var(--press);
 }
 
 .empty {
@@ -30,14 +68,6 @@
   align-self: stretch;
 }
 
-.chip {
-  display: inline-block;
-  margin-right: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--accent);
-}
-
 .thinking {
   font-size: var(--text-sm);
   color: var(--mute);
@@ -51,4 +81,21 @@
 
 .arrived {
   animation: var(--pop-in);
+}
+
+/* The files you pasted with a message (M16). */
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.file {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+  background: var(--press);
+  border-radius: var(--radius-pill);
+  padding: 1px 8px;
 }

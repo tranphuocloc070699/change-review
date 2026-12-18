@@ -1,11 +1,14 @@
-// The left column (M12): the project's files as a tree, the change's files marked (+ new, ~ changed). Picking a
+// The left column (M12): the project's files as a tree, the change's files marked (+ new, ~ changed, − deleted; the
+// icon next to "Changed only" says so in a popover). Picking a
 // file opens it in the middle (App keeps which one). "Changed only" keeps the change's files.
 // Motion (M14): a folder's chevron turns and its rows drop in one after another; the blue highlight slides to the
 // file you pick (motion layoutId, like the tab underline; it just jumps with reduced motion).
-import { ChevronRight, File, Folder } from "lucide-react";
+// M26: a file that just changed on disk outside the page lights up for a moment (`changed`, from App).
+import { ChevronRight, File, Folder, Info } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useFiles } from "../../api/queries";
+import { HOVER_MS, Popover } from "../../ui/Popover";
 import { ResizeEdge } from "../../ui/ResizeEdge";
 import { SPRING } from "../../ui/spring";
 import styles from "./FilesPanel.module.css";
@@ -14,13 +17,19 @@ import { dropOrder, treeRows, type FileKind, type TreeRow } from "./tree";
 type Props = {
   selected: string | null; // "src/app/maven.py": the file open in the middle
   onPick: (path: string) => void;
+  changed?: string[]; // ["src/app/maven.py"]: changed outside the page a moment ago (M26)
 };
 
 const WIDTH = { start: 260, min: 200, max: 640 };
 const ICON = { size: 16, strokeWidth: 1.75, "aria-hidden": true } as const;
-const MARK: Record<FileKind, string> = { new: "+", changed: "~" };
+// The mark after a changed file's name, and its color class.
+const MARK: Record<FileKind, { sign: string; className: string | undefined }> = {
+  new: { sign: "+", className: styles.new },
+  changed: { sign: "~", className: styles.changed },
+  deleted: { sign: "−", className: styles.deleted }, // still listed, so you can open what it had (PLAN M27)
+};
 
-export function FilesPanel({ selected, onPick }: Props) {
+export function FilesPanel({ selected, onPick, changed = [] }: Props) {
   const files = useFiles();
   const [width, setWidth] = useState(WIDTH.start);
   const [changedOnly, setChangedOnly] = useState(false);
@@ -62,14 +71,33 @@ export function FilesPanel({ selected, onPick }: Props) {
               />
               Changed only
             </label>
-            <span className={styles.legend}>
-              <span>
-                <b className={styles.new}>+</b> new
+            {/* What the marks mean, behind a small icon (round 7), so the header stays short */}
+            <Popover
+              delay={HOVER_MS}
+              openOnClick
+              trigger={(tipId) => (
+                <button
+                  type="button"
+                  className={styles.help}
+                  aria-label="What +, ~ and − mean"
+                  aria-describedby={tipId}
+                >
+                  <Info {...ICON} size={14} />
+                </button>
+              )}
+            >
+              <span className={styles.legend}>
+                <span>
+                  <b className={styles.new}>+</b> new file
+                </span>
+                <span>
+                  <b className={styles.changed}>~</b> changed file
+                </span>
+                <span>
+                  <b className={styles.deleted}>−</b> deleted file
+                </span>
               </span>
-              <span>
-                <b className={styles.changed}>~</b> changed
-              </span>
-            </span>
+            </Popover>
           </div>
         </div>
         {/* layoutScroll: the highlight's slide is measured inside this scrolling box */}
@@ -92,6 +120,7 @@ export function FilesPanel({ selected, onPick }: Props) {
               aria-expanded={row.isDir ? row.open : undefined}
               aria-current={row.path === selected ? "true" : undefined}
               data-touched={row.kind !== null || undefined}
+              data-changed={changed.includes(row.path) || undefined}
               onClick={() => click(row)}
             >
               {row.path === selected && (
@@ -115,11 +144,8 @@ export function FilesPanel({ selected, onPick }: Props) {
               )}
               <span className={styles.name}>{row.name}</span>
               {row.kind !== null && (
-                <span
-                  aria-hidden="true"
-                  className={row.kind === "new" ? styles.new : styles.changed}
-                >
-                  {MARK[row.kind]}
+                <span aria-hidden="true" className={MARK[row.kind].className}>
+                  {MARK[row.kind].sign}
                 </span>
               )}
               {row.hidesChanges && (

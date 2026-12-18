@@ -16,7 +16,7 @@ router = APIRouter()
 
 @router.get("/events", response_class=StreamingResponse)
 def get_events(deps: Annotated[AppDeps, Depends(get_deps)]) -> StreamingResponse:
-    """`event: review-changed` and the others (`run-started`, `run-finished`, `done`) as they happen."""
+    """`event: review-changed` and the others (`run-started`, `run-output`, `run-finished`, `done`) as they happen."""
     # no-cache: a proxy must not hold the stream back. text/event-stream is what EventSource expects.
     headers = {"Cache-Control": "no-cache"}
     return StreamingResponse(event_stream(deps.events), media_type="text/event-stream", headers=headers)

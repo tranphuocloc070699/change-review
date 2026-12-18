@@ -30,45 +30,11 @@ export interface paths {
         };
         /**
          * Get Events
-         * @description `event: review-changed` and the others (`run-started`, `run-finished`, `done`) as they happen.
+         * @description `event: review-changed` and the others (`run-started`, `run-output`, `run-finished`, `done`) as they happen.
          */
         get: operations["get_events_api_events_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/steps/{step_id}/{move}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Step Move */
-        post: operations["post_step_move_api_steps__step_id___move__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tests/{name}/{move}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Test Move */
-        post: operations["post_test_move_api_tests__name___move__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -109,34 +75,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/done": {
+    "/api/run/live": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get Live Run */
+        get: operations["get_live_run_api_run_live_get"];
         put?: never;
-        /** Post Done */
-        post: operations["post_done_api_done_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reopen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Reopen */
-        post: operations["post_reopen_api_reopen_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -154,6 +103,28 @@ export interface paths {
         put?: never;
         /** Post Chat */
         post: operations["post_chat_api_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Attachment
+         * @description Steps:
+         *     1. Refuse a body over the limit before reading it all, when the browser says its size.
+         *     2. Read it and save it (in a thread: it writes to disk).
+         */
+        post: operations["post_attachment_api_chat_attachments_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -230,16 +201,232 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Map */
+        get: operations["get_map_api_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Questions */
+        get: operations["get_questions_api_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/questions/{n}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Answer */
+        post: operations["post_answer_api_questions__n__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Changes */
+        get: operations["get_changes_api_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Picks */
+        get: operations["get_picks_api_picks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Pick */
+        put: operations["put_pick_api_pick_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Notes */
+        get: operations["get_notes_api_notes_get"];
+        put?: never;
+        /** Post Notes */
+        post: operations["post_notes_api_notes_post"];
+        /** Delete Notes */
+        delete: operations["delete_notes_api_notes_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AgentChoice
+         * @description One agent of the gear menu's list (M34).
+         */
+        AgentChoice: {
+            /** Name */
+            name: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "acp" | "api" | "command";
+            /** Command */
+            command: string[];
+            /** Model */
+            model: string | null;
+            /** Found */
+            found: boolean;
+            /** Status */
+            status: string;
+        };
+        /** AnswerBody */
+        AnswerBody: {
+            /**
+             * Picked
+             * @default []
+             */
+            picked: number[];
+            /**
+             * Order
+             * @default []
+             */
+            order: number[];
+        };
+        /** AnswerView */
+        AnswerView: {
+            /** Text */
+            text: string;
+            /**
+             * Picked
+             * @default []
+             */
+            picked: number[];
+            /**
+             * Order
+             * @default []
+             */
+            order: number[];
+            /** Right */
+            right: boolean;
+            /** Why */
+            why: string;
+            /** Answer */
+            answer: string | null;
+            /**
+             * Correct
+             * @default []
+             */
+            correct: number[];
+            /** Lines */
+            lines: number[];
+            /** At */
+            at: string;
+            /** Takeaway */
+            takeaway?: string | null;
+        };
+        /**
+         * Arrow
+         * @description `from` imports `names` from `to`. In JSON the first field is `from` (a Python keyword, so `from_` here).
+         */
+        Arrow: {
+            /** From */
+            from: string;
+            /** To */
+            to: string;
+            /** Names */
+            names: string[];
+        };
+        /** ChangesView */
+        ChangesView: {
+            /** Changes */
+            changes: components["schemas"]["FileChange"][];
+        };
+        /** ChatAttachment */
+        ChatAttachment: {
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+        };
         /** ChatBody */
         ChatBody: {
             /** Message */
             message: string;
-            /** Step Id */
-            step_id?: string | null;
+            /**
+             * Attachments
+             * @default []
+             */
+            attachments: string[];
         };
         /** ChatSettingsBody */
         ChatSettingsBody: {
@@ -249,17 +436,42 @@ export interface components {
             command: string[];
             /** Prompt */
             prompt: string;
+            /**
+             * Kind
+             * @default command
+             * @enum {string}
+             */
+            kind: "acp" | "api" | "command";
+            /** Model */
+            model?: string | null;
+            /** Base Url */
+            base_url?: string | null;
         };
         /** ChatSettingsView */
         ChatSettingsView: {
             /** Agent */
             agent: string;
+            /**
+             * Kind
+             * @default command
+             * @enum {string}
+             */
+            kind: "acp" | "api" | "command";
             /** Command */
             command: string[];
+            /** Model */
+            model?: string | null;
+            /** Base Url */
+            base_url?: string | null;
             /** Prompt */
             prompt: string;
             /** Files */
             files: string[];
+            /**
+             * Agents
+             * @default []
+             */
+            agents: components["schemas"]["AgentChoice"][];
         };
         /** ChatTurn */
         ChatTurn: {
@@ -270,8 +482,11 @@ export interface components {
             role: "user" | "agent";
             /** Text */
             text: string;
-            /** Step Id */
-            step_id?: string | null;
+            /**
+             * Attachments
+             * @default []
+             */
+            attachments: string[];
         };
         /** DiffLine */
         DiffLine: {
@@ -287,40 +502,60 @@ export interface components {
             /** Text */
             text: string;
         };
-        /** DoneAnswer */
-        DoneAnswer: {
-            /** Report */
-            report: string;
-        };
-        /** Edit */
-        Edit: {
+        /** FileCard */
+        FileCard: {
+            /** Path */
+            path: string;
             /**
-             * By
-             * @constant
+             * Kind
+             * @enum {string}
              */
-            by: "chat";
-            /** What */
-            what: string;
-        } & {
-            [key: string]: unknown;
+            kind: "new" | "changed" | "deleted";
+            /** Added */
+            added: number;
+            /** Removed */
+            removed: number;
+        };
+        /**
+         * FileChange
+         * @description One file that changed outside the page (M26). One burst of changes shares its `id` and `time`.
+         */
+        FileChange: {
+            /** Id */
+            id: number;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Path */
+            path: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file" | "review" | "photo";
         };
         /** FileEntry */
         FileEntry: {
             /** Path */
             path: string;
             /** Kind */
-            kind: ("new" | "changed") | null;
-            /** Step Id */
-            step_id: string | null;
+            kind: ("new" | "changed" | "deleted") | null;
+        };
+        /** FileMap */
+        FileMap: {
+            /** Files */
+            files: components["schemas"]["MapFile"][];
+            /** Arrows */
+            arrows: components["schemas"]["Arrow"][];
         };
         /** FileView */
         FileView: {
             /** Path */
             path: string;
             /** Kind */
-            kind: ("new" | "changed") | null;
-            /** Step Id */
-            step_id: string | null;
+            kind: ("new" | "changed" | "deleted") | null;
             /** Lines */
             lines: components["schemas"]["DiffLine"][];
             /** Added */
@@ -329,6 +564,8 @@ export interface components {
             removed: number;
             /** Note */
             note: string | null;
+            /** Line Notes */
+            line_notes: components["schemas"]["LineNoteView"][];
         };
         /** FilesView */
         FilesView: {
@@ -343,70 +580,160 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
-         * MoveBody
-         * @description The body of a step or test click. Only Reject uses it.
+         * InstallOffer
+         * @description A button under the hint that installs what Run tests needs (M36): `Install cargo`, or `Set up pytest`.
          */
-        MoveBody: {
-            /** Reason */
-            reason?: string | null;
+        InstallOffer: {
+            /** Tool */
+            tool: string;
+            /** Label */
+            label: string;
+            /** Command */
+            command: string | null;
+            /** Folder */
+            folder: string;
+            /** Changes */
+            changes?: string | null;
+            /** Needs */
+            needs?: string | null;
         };
-        /** MoveTestAnswer */
-        MoveTestAnswer: {
-            /** Change */
-            change: string;
-            /** Title */
-            title: string;
-            /** Version */
-            version: string;
-            /** Open Count */
-            open_count: number;
-            /** Steps */
-            steps: components["schemas"]["StepView"][];
-            /** Tests */
-            tests: components["schemas"]["TestView"][];
-            last_run: components["schemas"]["RunResult"] | null;
+        /** LineNoteView */
+        LineNoteView: {
+            /** Line */
+            line: number;
+            /** Note */
+            note: string;
+        };
+        /** MapFile */
+        MapFile: {
+            /** Path */
+            path: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "new" | "changed";
+            /** Note */
+            note: string | null;
+        };
+        /** NotesJob */
+        NotesJob: {
             /** Running */
             running: boolean;
-            /** Done */
-            done: boolean;
-            /** Report */
-            report: string | null;
-            /** Wait */
-            wait: boolean;
-            /** Read Only */
-            read_only: boolean;
-            /** Newer Change */
-            newer_change: string | null;
-            /** Notes */
-            notes?: string[];
+            /** Lines */
+            lines: string[];
+            /** Error */
+            error: string | null;
+        };
+        /** PickBody */
+        PickBody: {
+            /** Id */
+            id: string;
+        };
+        /** PickView */
+        PickView: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Title */
+            title: string;
+            /** Line */
+            line: string | null;
+            /** Range */
+            range: string;
+        };
+        /** PicksView */
+        PicksView: {
+            /** Picks */
+            picks: components["schemas"]["PickView"][];
+            /** Current */
+            current: string;
+        };
+        /**
+         * QuestionView
+         * @description A question as the page gets it: no `answer`, `common_mistake`, `correct` or `takeaway` before you answer (then in
+         *     `last`).
+         */
+        QuestionView: {
+            /** N */
+            n: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "goal" | "trace" | "why" | "what_if" | "test" | "language" | "system_design";
+            /** File */
+            file: string;
+            /** Lines */
+            lines: number[];
+            /** Question */
+            question: string;
+            /** Choices */
+            choices: string[];
+            /**
+             * Pick
+             * @enum {string}
+             */
+            pick: "one" | "many";
+            /** Workflow */
+            workflow: string[];
+            /** Feature */
+            feature: string | null;
+            last: components["schemas"]["AnswerView"] | null;
         };
         /** ReviewView */
         ReviewView: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "work" | "photo" | "commit" | "branch";
+            /** Label */
+            label: string;
             /** Change */
-            change: string;
+            change: string | null;
             /** Title */
             title: string;
-            /** Version */
-            version: string;
-            /** Open Count */
-            open_count: number;
-            /** Steps */
-            steps: components["schemas"]["StepView"][];
-            /** Tests */
-            tests: components["schemas"]["TestView"][];
+            /** Review File */
+            review_file: string | null;
+            /** Notes */
+            notes: ("file" | "agent") | null;
+            /** Notes Stale */
+            notes_stale: boolean;
+            /** Files */
+            files: components["schemas"]["FileCard"][];
             last_run: components["schemas"]["RunResult"] | null;
             /** Running */
             running: boolean;
-            /** Done */
-            done: boolean;
-            /** Report */
-            report: string | null;
-            /** Wait */
-            wait: boolean;
-            /** Read Only */
-            read_only: boolean;
-            /** Newer Change */
-            newer_change: string | null;
+        };
+        /**
+         * RunLive
+         * @description The run going on, as far as it got (M37): GET /api/run/live. After it ends, the last run's lines stay.
+         */
+        RunLive: {
+            /**
+             * Command
+             * @default []
+             */
+            command: string[];
+            /**
+             * Folder
+             * @default .
+             */
+            folder: string;
+            /** Started At */
+            started_at?: string | null;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: string[];
+        };
+        /** RunRequest */
+        RunRequest: {
+            /** Folder */
+            folder?: string | null;
         };
         /** RunResult */
         RunResult: {
@@ -420,77 +747,45 @@ export interface components {
             seconds: number;
             /** Finished At */
             finished_at: string;
-        };
-        /** StepView */
-        StepView: {
-            /** Id */
-            id: string;
-            /** File */
-            file: string;
             /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "new" | "changed";
-            /** Title */
-            title: string;
-            /** Purpose */
-            purpose: string;
-            /** How */
-            how: string;
-            /**
-             * Status
-             * @default open
-             * @enum {string}
-             */
-            status: "open" | "accepted" | "typed" | "rejected";
-            /**
-             * Edits
+             * Command
              * @default []
              */
-            edits: components["schemas"]["Edit"][];
-            /** Reason */
-            reason?: string | null;
-            /** Code */
-            code: string | null;
-            /** Ai File */
-            ai_file: string;
+            command: string[];
             /**
-             * State
-             * @enum {string}
+             * Folder
+             * @default .
              */
-            state: "missing" | "same" | "different";
-            /** Warning */
-            warning: string | null;
-            /** Actions */
-            actions: ("accept" | "typed" | "reject" | "reopen")[];
-        } & {
-            [key: string]: unknown;
+            folder: string;
+            /** Hint */
+            hint?: string | null;
+            /**
+             * Setups
+             * @default []
+             */
+            setups: components["schemas"]["TestSetup"][];
+            /**
+             * Install
+             * @default []
+             */
+            install: components["schemas"]["InstallOffer"][];
+            /**
+             * No Tests
+             * @default false
+             */
+            no_tests: boolean;
         };
-        /** TestView */
-        TestView: {
-            /** Name */
-            name: string;
-            /** File */
-            file: string;
-            /** Checks */
-            checks: string;
-            /**
-             * Status
-             * @default open
-             * @enum {string}
-             */
-            status: "open" | "accepted" | "typed" | "rejected";
-            /** Reason */
-            reason?: string | null;
-            /** Code */
-            code: string | null;
-            /** Ai File */
-            ai_file: string;
-            /** Actions */
-            actions: ("accept" | "typed" | "reject" | "reopen")[];
-        } & {
-            [key: string]: unknown;
+        /**
+         * TestSetup
+         * @description One way the project's tests run, found from its files (M33): `cargo test` in `src-tauri`.
+         */
+        TestSetup: {
+            /** Folder */
+            folder: string;
+            /** Command */
+            command: string[];
+            /** Because */
+            because: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -574,86 +869,6 @@ export interface operations {
             };
         };
     };
-    post_step_move_api_steps__step_id___move__post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "if-match"?: string | null;
-            };
-            path: {
-                step_id: string;
-                move: "accept" | "typed" | "reject" | "reopen";
-            };
-            cookie?: {
-                cr_token?: string | null;
-            };
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["MoveBody"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    post_test_move_api_tests__name___move__post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "if-match"?: string | null;
-            };
-            path: {
-                name: string;
-                move: "accept" | "typed" | "reject" | "reopen";
-            };
-            cookie?: {
-                cr_token?: string | null;
-            };
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["MoveBody"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MoveTestAnswer"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     post_run_api_run_post: {
         parameters: {
             query?: never;
@@ -663,7 +878,11 @@ export interface operations {
                 cr_token?: string | null;
             };
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RunRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -716,7 +935,7 @@ export interface operations {
             };
         };
     };
-    post_done_api_done_post: {
+    get_live_run_api_run_live_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -733,37 +952,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DoneAnswer"];
+                    "application/json": components["schemas"]["RunLive"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    post_reopen_api_reopen_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: {
-                cr_token?: string | null;
-            };
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -797,6 +987,43 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_attachment_api_chat_attachments_post: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatAttachment"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -986,6 +1213,295 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FileView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_map_api_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileMap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_questions_api_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_answer_api_questions__n__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                n: number;
+            };
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_changes_api_changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangesView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_picks_api_picks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PicksView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_pick_api_pick_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PicksView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notes_api_notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotesJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_notes_api_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotesJob"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_notes_api_notes_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                cr_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotesJob"];
                 };
             };
             /** @description Validation Error */

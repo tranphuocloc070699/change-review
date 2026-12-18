@@ -8,27 +8,39 @@ import {
 import {
   api,
   deleteChatHistory,
+  deleteNotes,
+  postAnswer,
   postChat,
-  postDone,
-  postReopen,
+  postNotes,
   postRun,
-  postStepMove,
-  postTestMove,
   putChatSettings,
+  putPick,
   toApiError,
+  type AnswerBody,
+  type ChangesView,
   type ChatSettings,
+  type ChatSettingsBody,
   type ChatTurn,
+  type FileMap,
   type FilesView,
   type FileView,
-  type Move,
-  type MoveTestAnswer,
+  type NotesJob,
+  type PicksView,
+  type QuestionView,
   type ReviewView,
+  type RunLive,
 } from "./client";
 
 export const reviewKey = ["review"] as const;
 export const chatKey = ["chat"] as const;
 export const chatSettingsKey = ["chat-settings"] as const;
 export const filesKey = ["files"] as const; // the list, and (with the path) one file: ["files", "src/app/maven.py"]
+export const mapKey = ["map"] as const; // the Diagram tab's boxes and arrows (M18)
+export const questionsKey = ["questions"] as const; // the Diagram tab's questions, with your last answers (M18)
+export const changesKey = ["changes"] as const; // the last 10 files changed outside the page (M26)
+export const notesKey = ["notes"] as const; // the agent writing notes on demand (M29)
+export const picksKey = ["picks"] as const; // the change picker's choices and the one in use (M28)
+export const runLiveKey = ["run-live"] as const; // the test run going on, line by line (M37)
 
 // GET /api/review: the whole review as the page shows it. useEvents refetches it when a file changes on disk.
 export function useReview() {
@@ -43,78 +55,30 @@ async function fetchReview(): Promise<ReviewView> {
   return data;
 }
 
-export type StepMove = { id: string; move: Move; reason?: string };
-
-// A click on a step card. It sends the version in the cache, and puts the answer (the new view) back in the cache,
-// so the next click sends the new version: Accept all works one POST after another (PLAN M4).
-export function useMoveStep() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (args: StepMove) => moveStep(queryClient, args),
-  });
-}
-
-export async function moveStep(
-  queryClient: QueryClient,
-  { id, move, reason }: StepMove,
-): Promise<ReviewView> {
-  const version = currentVersion(queryClient);
-  const view = await postStepMove(id, move, version, reason);
-  queryClient.setQueryData(reviewKey, view);
-  // Accept copied a file into the project: the panel's marks and the open diff change with it.
-  void queryClient.invalidateQueries({ queryKey: filesKey });
-  return view;
-}
-
-export type TestMove = { name: string; move: Move; reason?: string };
-
-// A click on a test card: same as a step; the answer's notes ("make_pom is not in ...") go back to the caller.
-export function useMoveTest() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (args: TestMove) => moveTest(queryClient, args),
-  });
-}
-
-export async function moveTest(
-  queryClient: QueryClient,
-  { name, move, reason }: TestMove,
-): Promise<MoveTestAnswer> {
-  const version = currentVersion(queryClient);
-  const answer = await postTestMove(name, move, version, reason);
-  queryClient.setQueryData(reviewKey, answer);
-  void queryClient.invalidateQueries({ queryKey: filesKey });
-  return answer;
-}
-
 // Run the project's tests. The result comes back in the view (`last_run`), so refetch it when the run ends.
-export async function runTests(queryClient: QueryClient): Promise<void> {
+// `folder`: a test setup picked in the run panel (M33).
+export async function runTests(
+  queryClient: QueryClient,
+  folder?: string,
+): Promise<void> {
   try {
-    await postRun();
+    await postRun(folder);
   } finally {
     await queryClient.invalidateQueries({ queryKey: reviewKey });
   }
 }
 
-// Done: in wait mode the server stops right after it answers, so the answer goes straight into the cache (no refetch).
-export async function sendDone(queryClient: QueryClient): Promise<void> {
-  const report = await postDone();
-  queryClient.setQueryData<ReviewView>(reviewKey, (view) =>
-    view === undefined ? view : { ...view, done: true, report },
-  );
+// GET /api/run/live: the run going on, as far as it got (M37). Asked only while a run goes on; "run-output" asks again.
+export function useRunLive(enabled: boolean) {
+  return useQuery({ queryKey: runLiveKey, queryFn: fetchRunLive, enabled });
 }
 
-export async function reopenReview(queryClient: QueryClient): Promise<void> {
-  await postReopen();
-  await queryClient.invalidateQueries({ queryKey: reviewKey });
-}
-
-function currentVersion(queryClient: QueryClient): string {
-  const view = queryClient.getQueryData<ReviewView>(reviewKey);
-  if (view === undefined) {
-    throw new Error("The review is not loaded yet.");
+async function fetchRunLive(): Promise<RunLive> {
+  const { data, error, response } = await api.GET("/api/run/live");
+  if (data === undefined) {
+    throw toApiError(error, response);
   }
-  return view.version;
+  return data;
 }
 
 // GET /api/chat/history: the turns of this change's chat, kept in .change-review/chat/.
@@ -131,15 +95,15 @@ async function fetchChatHistory(): Promise<ChatTurn[]> {
 }
 
 // Ask the chat agent. The answer streams into `onText`; at the end the history and the review are fetched again
-// (the agent may have edited a step: the card goes back to open).
+// (the agent may have edited a file: its card's "+3 −1" moves).
 export async function askChat(
   queryClient: QueryClient,
   message: string,
-  stepId: string | null,
+  attachments: string[],
   onText: (text: string) => void,
 ): Promise<void> {
   try {
-    await postChat(message, stepId, onText);
+    await postChat(message, attachments, onText);
   } finally {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: chatKey }),
@@ -172,9 +136,68 @@ async function fetchChatSettings(): Promise<ChatSettings> {
 
 export async function saveChatSettings(
   queryClient: QueryClient,
-  body: { agent: string; command: string[]; prompt: string },
+  body: ChatSettingsBody,
 ): Promise<void> {
   queryClient.setQueryData(chatSettingsKey, await putChatSettings(body));
+}
+
+// GET /api/changes: the last 10 outside changes, newest first (M26). useEvents adds each new burst to the cache.
+export function useChanges() {
+  return useQuery({ queryKey: changesKey, queryFn: fetchChanges });
+}
+
+async function fetchChanges(): Promise<ChangesView> {
+  const { data, error, response } = await api.GET("/api/changes");
+  if (data === undefined) {
+    throw toApiError(error, response);
+  }
+  return data;
+}
+
+// GET /api/picks: the choices of the change picker (M28). useEvents refetches it: a photo may come or go.
+export function usePicks() {
+  return useQuery({ queryKey: picksKey, queryFn: fetchPicks });
+}
+
+async function fetchPicks(): Promise<PicksView> {
+  const { data, error, response } = await api.GET("/api/picks");
+  if (data === undefined) {
+    throw toApiError(error, response);
+  }
+  return data;
+}
+
+// Show another choice: the server switches, then everything the page shows is fetched again (the chat too: a photo's
+// chat is read-only).
+export async function pickChange(
+  queryClient: QueryClient,
+  id: string,
+): Promise<void> {
+  queryClient.setQueryData(picksKey, await putPick(id));
+  await queryClient.invalidateQueries({
+    predicate: (query) => query.queryKey[0] !== picksKey[0],
+  });
+}
+
+// GET /api/notes: the notes job (M29). useEvents refetches it on "notes-changed" (each output line, and the end).
+export function useNotes() {
+  return useQuery({ queryKey: notesKey, queryFn: fetchNotes });
+}
+
+async function fetchNotes(): Promise<NotesJob> {
+  const { data, error, response } = await api.GET("/api/notes");
+  if (data === undefined) {
+    throw toApiError(error, response);
+  }
+  return data;
+}
+
+export async function startNotes(queryClient: QueryClient): Promise<void> {
+  queryClient.setQueryData(notesKey, await postNotes());
+}
+
+export async function stopNotes(queryClient: QueryClient): Promise<void> {
+  queryClient.setQueryData(notesKey, await deleteNotes());
 }
 
 // GET /api/files: the project's files for the panel (M12), the ones this change touches marked.
@@ -190,11 +213,14 @@ async function fetchFiles(): Promise<FilesView> {
   return data;
 }
 
-// GET /api/files/content: one file as rows (a diff for a touched file). Under filesKey, so one invalidate refetches both.
-export function useFile(path: string) {
+// GET /api/files/content: one file as rows (a diff for a changed file). Under filesKey, so one invalidate refetches both.
+// The file view and a file card's code (M25) use the same key: one answer in the cache for both.
+// `enabled` false: nothing is fetched yet (a file card with its code folded).
+export function useFile(path: string, enabled = true) {
   return useQuery({
     queryKey: [...filesKey, path],
     queryFn: () => fetchFile(path),
+    enabled,
   });
 }
 
@@ -206,4 +232,45 @@ async function fetchFile(path: string): Promise<FileView> {
     throw toApiError(error, response);
   }
   return data;
+}
+
+// GET /api/map: the files of the change and which imports which (M18).
+export function useFileMap() {
+  return useQuery({ queryKey: mapKey, queryFn: fetchFileMap });
+}
+
+async function fetchFileMap(): Promise<FileMap> {
+  const { data, error, response } = await api.GET("/api/map");
+  if (data === undefined) {
+    throw toApiError(error, response);
+  }
+  return data;
+}
+
+// GET /api/questions: the questions, without their answers, each with your last answer (M18).
+export function useQuestions() {
+  return useQuery({ queryKey: questionsKey, queryFn: fetchQuestions });
+}
+
+async function fetchQuestions(): Promise<QuestionView[]> {
+  const { data, error, response } = await api.GET("/api/questions");
+  if (data === undefined) {
+    throw toApiError(error, response);
+  }
+  return data;
+}
+
+// Check an answer, typed or picked. The answer goes into the question's `last` in the cache, so the box's count moves at once.
+export function useCheckAnswer(n: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AnswerBody) => postAnswer(n, body),
+    onSuccess: (answer) => {
+      queryClient.setQueryData<QuestionView[]>(questionsKey, (questions) =>
+        questions?.map((question) =>
+          question.n === n ? { ...question, last: answer } : question,
+        ),
+      );
+    },
+  });
 }

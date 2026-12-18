@@ -1,0 +1,10 @@
+/* A file's note when it has no rows to show (file view, file card). */
+
+.empty {
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  font-size: var(--text-md);
+  color: var(--mute);
+}

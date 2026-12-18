@@ -1,0 +1,58 @@
+/* A box of the map: grey border, the path in mono; blue when picked; dashed when nothing imports it (mockup). */
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 240px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: all; /* React Flow turns pointer events off on nodes that can't be selected or dragged */
+  transition:
+    border-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.box:hover {
+  border-color: var(--mute);
+}
+
+.box[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.box[data-alone] {
+  border-style: dashed;
+}
+
+.path {
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  word-break: break-all;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--warn);
+}
+
+/* React Flow's handles: where arrows start and end, not shown. */
+.handle {
+  opacity: 0;
+  pointer-events: none;
+}

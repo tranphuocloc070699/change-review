@@ -1,0 +1,190 @@
+{
+  "change": "004",
+  "title": "Find a Maven project's tests",
+  "questions": [
+    {
+      "kind": "trace",
+      "file": "src/app/maven.py",
+      "lines": [
+        11,
+        14
+      ],
+      "question": "A folder has src/test/java/BTest.java and ATest.java. What does list_tests(folder) return?",
+      "answer": "[\"ATest\", \"BTest\"]: sorted A to Z, whatever order the disk gives.",
+      "common_mistake": "the order rglob finds them in; line 14 sorts",
+      "choices": [
+        "[\"ATest\", \"BTest\"]",
+        "[\"BTest\", \"ATest\"]",
+        "[\"ATest.java\", \"BTest.java\"]",
+        "Whatever order rglob finds them in"
+      ],
+      "correct": [
+        0
+      ]
+    },
+    {
+      "kind": "why",
+      "file": "src/app/maven.py",
+      "lines": [
+        7,
+        8
+      ],
+      "question": "Why does detect() look for pom.xml and not for a src/test/java folder?",
+      "answer": "Every Maven project has a pom.xml; a Gradle project can have src/test/java too.",
+      "common_mistake": "src/test/java is only in Maven projects",
+      "choices": [
+        "src/test/java is only in Maven projects",
+        "Every Maven project has a pom.xml; a Gradle project can have src/test/java too",
+        "Checking a file is faster than walking a folder"
+      ],
+      "correct": [
+        1
+      ]
+    },
+    {
+      "kind": "what_if",
+      "file": "src/app/maven.py",
+      "lines": [
+        13,
+        13
+      ],
+      "question": "What breaks if line 13 keeps path.name instead of path.stem?",
+      "answer": "The names keep .java (\"ATest.java\"), so test_list_tests_sorted fails.",
+      "common_mistake": "nothing: both give the file's name",
+      "choices": [
+        "Nothing: path.name and path.stem give the same text",
+        "The names keep \".java\", so test_list_tests_sorted fails",
+        "list_tests() raises an AttributeError",
+        "The names lose their folder"
+      ],
+      "correct": [
+        1
+      ]
+    },
+    {
+      "kind": "test",
+      "file": "tests/test_maven.py",
+      "lines": [
+        19,
+        26
+      ],
+      "question": "What change in maven.py would make test_list_tests_sorted fail?",
+      "answer": "Returning found instead of sorted(found) on line 14: the list could be [\"BTest\", \"ATest\"].",
+      "common_mistake": "deleting BTest.java: that changes the test, not the code",
+      "choices": [
+        "Deleting BTest.java in the test",
+        "Changing the test folder to src/test/kotlin in the test",
+        "Returning found instead of sorted(found) on line 14"
+      ],
+      "correct": [
+        2
+      ]
+    },
+    {
+      "kind": "language",
+      "file": "src/app/base.py",
+      "lines": [
+        6,
+        7
+      ],
+      "question": "What does frozen=True change for a TestCase?",
+      "answer": "Its fields can't be set after it's made (FrozenInstanceError), and it can be hashed.",
+      "common_mistake": "it makes the class a constant that can't be made twice",
+      "choices": [
+        "Its fields can't be set after it's made",
+        "It can be used as a dict key or in a set",
+        "Only one TestCase can ever be made",
+        "Its fields become private"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "pick": "many"
+    },
+    {
+      "kind": "trace",
+      "file": "src/app/maven.py",
+      "lines": [
+        10,
+        14
+      ],
+      "question": "Put the steps of list_tests(folder) in the order they run.",
+      "answer": "Start with an empty list, walk src/test/java for *Test.java files, add each name without .java, then return the list sorted.",
+      "common_mistake": "sorting each name as it is added; the sort runs once, on the return line (14)",
+      "workflow": [
+        "Start with an empty list, found",
+        "Walk src/test/java for files ending in Test.java",
+        "Add each file's name without .java to found",
+        "Return found, sorted A to Z"
+      ]
+    }
+  ],
+  "line_notes": [
+    {
+      "file": "src/app/base.py",
+      "line": 3,
+      "note": "**from dataclasses import dataclass** loads the `dataclass` tool from Python's standard library, so the class below can use it."
+    },
+    {
+      "file": "src/app/base.py",
+      "line": 6,
+      "note": "**@dataclass(frozen=True)** is a decorator: it writes `__init__` for you from the fields below. **frozen=True** means the fields can't change after it's made, so a TestCase can be a dict key or go in a set."
+    },
+    {
+      "file": "src/app/base.py",
+      "line": 7,
+      "note": "**class TestCase:** makes a new kind of object: one per test found in the project."
+    },
+    {
+      "file": "src/app/base.py",
+      "line": 8,
+      "note": "**key: str** is a field with its type. Here it's the full test id, like `\"com.shop.UserTest#saves\"`."
+    },
+    {
+      "file": "src/app/maven.py",
+      "line": 6,
+      "note": "**class MavenAdapter:** makes a new kind of object, like a blueprint. The methods below it (the indented `def`s) are what every MavenAdapter can do."
+    },
+    {
+      "file": "src/app/maven.py",
+      "line": 7,
+      "note": "**def detect(self, folder)** is a method: a function that belongs to the class. **self** is the object you call it on; `folder: Path` and `-> bool` only say the expected types (a folder in, True or False out)."
+    },
+    {
+      "file": "src/app/maven.py",
+      "line": 8,
+      "note": "**folder / \"pom.xml\"** is not division: on a `Path`, `/` joins two parts into one path, like `project/pom.xml`. `.is_file()` then says True if that file exists."
+    },
+    {
+      "file": "src/app/maven.py",
+      "line": 12,
+      "note": "**.rglob(\"*Test.java\")** looks in this folder and every folder inside it, and gives each file whose name ends with `Test.java`. The `for` loop gets them one at a time as `path`."
+    },
+    {
+      "file": "src/app/maven.py",
+      "line": 13,
+      "note": "**path.stem** is the file name without the folder and without the ending: `src/test/java/ATest.java` → `ATest`. `.append` adds it to the end of the `found` list."
+    },
+    {
+      "file": "src/app/maven.py",
+      "line": 14,
+      "note": "**sorted(found)** gives back a new list in A to Z order (`found` itself doesn't change). Sorting makes the result the same on every computer, whatever order the files were found in."
+    },
+    {
+      "file": "tests/test_maven.py",
+      "line": 11,
+      "note": "**@pytest.mark.ai_generated** is a decorator: a line starting with `@` that adds something to the function below. Here it's a label, so `pytest -m ai_generated` runs only tests with it."
+    },
+    {
+      "file": "tests/test_maven.py",
+      "line": 12,
+      "note": "**tmp_path** is a pytest fixture: you name it as a parameter and pytest passes in a new empty folder for this test only. It's deleted later, so the test never touches your real files."
+    },
+    {
+      "file": "tests/test_maven.py",
+      "line": 21,
+      "note": "**tmp_path / \"src/test/java\"** joins the test's empty folder and a sub-path into one `Path`. The folder isn't created yet: the next line, `mkdir`, does that."
+    }
+  ]
+}

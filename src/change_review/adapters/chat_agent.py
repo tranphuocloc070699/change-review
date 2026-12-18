@@ -1,28 +1,53 @@
-"""Runs the chat agent's command (`agy -p "<prompt>"` by default) and gives its output as it comes (PLAN M8)."""
+"""The chat's agent (PLAN M8, M34): one `ChatAgent` that starts the kind change-review.toml [chat] names.
 
-import queue
+`kind = "command"` is here: it runs a plain command (`agy -p "<prompt>"`) and gives its output in pieces as they come,
+not a line at a time, so an agent that prints half a line is seen at once (M34). `acp` and `api` are in their own
+files. `stop()` (M29) ends any of them from another thread, at once.
+"""
+
+import codecs
+import os
 import subprocess
 import threading
-import time
-from collections.abc import Iterator
 from pathlib import Path
 
+from change_review.adapters.acp_agent import AcpChatAgent
+from change_review.adapters.agent_queue import QueuedOutput
+from change_review.adapters.api_agent import ApiChatAgent
+from change_review.core.agents import AgentSetup
 from change_review.core.errors import ActionRefused
 
 PLACEHOLDER = "{prompt}"
-END = None  # what the reader thread puts in the queue when the agent's output ends
+READ_SIZE = 4096  # bytes per read: whatever the agent printed so far, up to this
+
+
+class AnyChatAgent:
+    """The real `ChatAgent`: picks the adapter by `setup.kind`."""
+
+    def __init__(self) -> None:
+        self.command = SubprocessChatAgent()
+        self.acp = AcpChatAgent()
+        self.api = ApiChatAgent()
+
+    def start(self, setup: AgentSetup, folder: Path, prompt: str, timeout: int) -> QueuedOutput:
+        if setup.kind == "acp":
+            return self.acp.start(setup, folder, prompt, timeout)
+        if setup.kind == "api":
+            return self.api.start(setup, folder, prompt, timeout)
+        return self.command.start(setup, folder, prompt, timeout)
 
 
 class SubprocessChatAgent:
-    """The real `ChatAgent`: a child process in the project folder, so a CLI agent reads the files itself."""
+    """`kind = "command"`: a child process in the project folder, so a CLI agent reads the files itself."""
 
-    def start(self, command: list[str], folder: Path, prompt: str, timeout: int) -> Iterator[str]:
+    def start(self, setup: AgentSetup, folder: Path, prompt: str, timeout: int) -> QueuedOutput:
         """Steps:
         1. Put the prompt in place of `{prompt}`; no placeholder -> it goes to stdin.
         2. Start the process now, so "not found" is a refusal before any answer streams.
-        3. Return the reader: lines as they come, until the end or the timeout.
+        3. Read its output in its own thread, piece by piece, until it ends, Stop, or the timeout.
         """
         # step 1
+        command = setup.command
         argv: list[str] = []
         for part in command:
             argv.append(part.replace(PLACEHOLDER, prompt))
@@ -35,8 +60,6 @@ class SubprocessChatAgent:
                 stdin=subprocess.PIPE if to_stdin else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                text=True,
-                bufsize=1,  # line-buffered on our side
             )
         except FileNotFoundError as error:
             raise ActionRefused(
@@ -45,44 +68,32 @@ class SubprocessChatAgent:
         if to_stdin:
             threading.Thread(target=_write_prompt, args=[process, prompt], daemon=True).start()
         # step 3
-        return _read(process, timeout)
+        output = QueuedOutput(timeout, process.kill)  # kill is safe after the end: Popen skips an ended process
+        threading.Thread(target=_pump, args=[process, output], daemon=True).start()
+        return output
 
 
-def _write_prompt(process: subprocess.Popen[str], prompt: str) -> None:
+def _write_prompt(process: subprocess.Popen[bytes], prompt: str) -> None:
     """In its own thread: a long prompt could fill the pipe while the agent is still writing its own output."""
     assert process.stdin is not None
     try:
-        process.stdin.write(prompt)
+        process.stdin.write(prompt.encode("utf-8"))
         process.stdin.close()
     except BrokenPipeError:
         pass  # the agent ended without reading it
 
 
-def _read(process: subprocess.Popen[str], timeout: int) -> Iterator[str]:
-    """Each output line as soon as the agent prints it; past the deadline, stop the agent and say so."""
-    lines: queue.Queue[str | None] = queue.Queue()
-    threading.Thread(target=_pump, args=[process, lines], daemon=True).start()
-    deadline = time.monotonic() + timeout
-    try:
-        while True:
-            left = deadline - time.monotonic()
-            try:
-                line = lines.get(timeout=max(left, 0))
-            except queue.Empty:
-                process.kill()
-                yield f"\nThe chat agent took longer than {timeout}s and was stopped.\n"
-                return
-            if line is None:  # END: the agent closed its output
-                return
-            yield line
-    finally:
-        if process.poll() is None:
-            process.kill()  # the page went away mid-answer
-        process.wait()
-
-
-def _pump(process: subprocess.Popen[str], lines: "queue.Queue[str | None]") -> None:
+def _pump(process: subprocess.Popen[bytes], output: QueuedOutput) -> None:
+    """Pass on whatever the agent printed, as soon as it prints it: `os.read` returns what is there, without waiting
+    for a newline. A letter cut between two reads waits for its other bytes (the incremental decoder)."""
     assert process.stdout is not None
-    for line in process.stdout:
-        lines.put(line)
-    lines.put(END)
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    descriptor = process.stdout.fileno()
+    while True:
+        data = os.read(descriptor, READ_SIZE)
+        if data == b"":
+            break
+        output.put(decoder.decode(data))
+    output.put(decoder.decode(b"", final=True))
+    process.wait()
+    output.end()

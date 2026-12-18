@@ -1,4 +1,4 @@
-"""Fixtures for every test: a fresh copy of the sample project, a ReviewStore on it, and an API client."""
+"""Fixtures for every test: a fresh git repo of the sample project with change 004 on disk, and an API client."""
 
 import shutil
 import socket
@@ -12,24 +12,35 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
-from change_review.actions.review_context import open_review
-from change_review.adapters.review_store import ReviewStore
+from change_review.actions import test_setups
+from change_review.actions.sources import open_work
 from change_review.api.app import create_app
 from change_review.api.deps import AppDeps
 from change_review.api.routes.page import WEB_DIST
-from change_review.settings import load_settings
-from helpers import TOKEN
+from helpers import TOKEN, commit_all, write_tree
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def no_install_folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Run tests looks for a tool in the folders installers use (M36: `~/.cargo/bin`, `/opt/homebrew/bin`). In the
+    tests that is one empty folder of tmp_path, so a tool on this computer never counts. Returns it."""
+    folder = tmp_path / "tools"
+    monkeypatch.setattr(test_setups, "TOOL_FOLDERS", (str(folder),))
+    return folder
+
+
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
-    """A copy of tests/fixtures/sample_project with change 004, ready to change.
+    """A git repo of tests/fixtures/sample_project, with change 004 (tests/fixtures/sample_change) written on top and
+    not committed: what an agent leaves behind (M27).
 
     Steps:
     1. Copy the folder into tmp_path.
     2. Put real paths in its change-review.toml (this Python, fake_tests.py, fake_agent.py and fake_terminal.py).
+    3. Make it a repo and commit it: that is the base, HEAD.
+    4. Write the change's files over it.
     """
     # step 1
     copy = tmp_path / "project"
@@ -42,21 +53,20 @@ def project(tmp_path: Path) -> Path:
     text = text.replace("FAKE_AGENT", str(FIXTURES / "fake_agent.py"))
     text = text.replace("FAKE_TERMINAL", str(FIXTURES / "fake_terminal.py"))
     toml.write_text(text)
+    # step 3
+    commit_all(copy, "base")
+    # step 4
+    write_tree(FIXTURES / "sample_change", copy)
     return copy
 
 
 @pytest.fixture
-def store(project: Path) -> ReviewStore:
-    return ReviewStore(project, load_settings(project))
-
-
-@pytest.fixture
 def client(project: Path) -> TestClient:
-    """The app of `change-review open 004` on the sample project, without a real server. Not logged in yet.
+    """The app of `change-review open` on the sample project, without a real server. Not logged in yet.
 
     The base URL is 127.0.0.1, not TestClient's "testserver": the host check lets only 127.0.0.1 and localhost in.
     """
-    context = open_review(project, "004")
+    context = open_work(project).context
     app = create_app(AppDeps(context=context, token=TOKEN))
     return TestClient(app, base_url="http://127.0.0.1")
 
@@ -74,7 +84,7 @@ def live_server(project: Path) -> Iterator[str]:
     if not (WEB_DIST / "index.html").is_file():
         pytest.fail("The page is not built: run `just web-build` first.")
     # step 2
-    context = open_review(project, "004")
+    context = open_work(project).context
     app = create_app(AppDeps(context=context, token=TOKEN))
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.bind(("127.0.0.1", 0))  # port 0: the OS picks a free one

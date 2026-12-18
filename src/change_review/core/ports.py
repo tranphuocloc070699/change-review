@@ -1,9 +1,11 @@
 """What actions need from the outside world where a test needs a fake (PLAN 2.1). An adapter does the real work."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
+
+from change_review.core.agents import AgentSetup
 
 
 @dataclass(frozen=True)
@@ -16,36 +18,40 @@ class CommandOutput:
 class TestRunner(Protocol):
     __test__ = False  # its name starts with "Test": tell pytest it is not a test class
 
-    def run(self, command: list[str], folder: Path, timeout: int) -> CommandOutput:
-        """Run `command` in `folder`. Not found -> ActionRefused; longer than `timeout` seconds -> ActionRefused."""
-        ...
+    def run(
+        self, command: list[str], folder: Path, timeout: int, on_line: Callable[[str], None] | None = None
+    ) -> CommandOutput:
+        """Run `command` in `folder`. Not found -> ActionRefused; longer than `timeout` seconds -> ActionRefused.
 
-
-class GitStatus(Protocol):
-    def changed_files(self, folder: Path) -> list[str] | None:
-        """Files git sees as changed or new in `folder`: ["tests/test_existing.py"]. None: not a git repo, or no git."""
-        ...
-
-    def listed_files(self, folder: Path) -> list[str] | None:
-        """Every file git would show in `folder`, tracked or new, without the ignored ones: ["src/app/base.py"].
-
-        None: not a git repo, or no git (the caller walks the folder instead).
+        `on_line` gets each line of output as it comes, without its newline (M37): "Compiling tauri v2.1.0".
         """
         ...
 
-    def committed_text(self, folder: Path, relative_path: str) -> bytes | None:
-        """The file as the last commit has it (`git show HEAD:./path`). None: no git, no commit, or not in it."""
+
+class AgentOutput(Protocol):
+    """A running agent's output, piece by piece (`for chunk in output`), and a way to end it now (M29)."""
+
+    def __iter__(self) -> Iterator[str]: ...
+
+    def stop(self) -> None:
+        """End the agent at once, from any thread: the output ends, even while the agent prints nothing."""
         ...
 
 
 class ChatAgent(Protocol):
-    def start(self, command: list[str], folder: Path, prompt: str, timeout: int) -> Iterator[str]:
-        """Start the agent now (not found -> ActionRefused, raised here) and give its output, piece by piece.
+    def start(self, setup: AgentSetup, folder: Path, prompt: str, timeout: int) -> AgentOutput:
+        """Start the agent now (not found, or no key -> ActionRefused, raised here) and give its output, piece by
+        piece, as soon as each piece comes (M34: not a line at a time).
 
-        `{prompt}` in `command` is replaced by the prompt; with no `{prompt}`, the prompt goes to stdin. Longer than
-        `timeout` seconds -> the agent is stopped and the last piece says so.
+        A `command` agent: `{prompt}` in `setup.command` is replaced by the prompt; with no `{prompt}`, the prompt goes
+        to stdin. Longer than `timeout` seconds -> the agent is stopped and the last piece says so.
         """
         ...
+
+
+def timeout_note(timeout: int) -> str:
+    """The last piece a `ChatAgent` gives when it stopped the agent at `timeout` seconds."""
+    return f"\nThe chat agent took longer than {timeout}s and was stopped.\n"
 
 
 class TerminalSession(Protocol):

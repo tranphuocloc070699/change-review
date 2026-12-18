@@ -1,0 +1,90 @@
+/* A workflow question's steps: numbered rows like the choices, a grip to drag on the left, up/down on the right. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hint {
+  margin: 0 0 4px;
+  font-size: var(--text-sm);
+  color: var(--mute);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+  border-left: 3px solid transparent;
+  transition: border-color var(--fast) var(--ease);
+}
+
+/* After a Check (round 7): a green or red edge down the list's left side. */
+.steps[data-verdict="right"] {
+  border-left-color: var(--pass);
+}
+
+.steps[data-verdict="wrong"] {
+  border-left-color: var(--fail);
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  position: relative; /* the dragged step stays above the others */
+}
+
+.grip {
+  display: flex;
+  color: var(--faint);
+  cursor: grab;
+  touch-action: none; /* a drag on a touch screen moves the step, not the page */
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.number {
+  min-width: 1.2em;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  color: var(--mute);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.move {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--mute);
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+.move:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

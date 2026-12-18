@@ -1,10 +1,10 @@
-// The tab row: "Changes · 3", "Tests · 3", and the open file's name when one is open (M12). The blue underline slides
+// The tab row: "Changes · 3", "Diagram", and the open file's name when one is open (M12). The blue underline slides
 // to the picked tab (motion layoutId, PLAN 2.9; it just jumps with reduced motion); a tab that appears pops in.
 import { motion, useReducedMotion } from "motion/react";
 import { SPRING } from "../../ui/spring";
 import styles from "./Tabs.module.css";
 
-export type TabId = "changes" | "tests" | "report" | "file";
+export type TabId = "changes" | "diagram" | "file";
 
 type Props = {
   tabs: { id: TabId; label: string }[]; // [{id: "changes", label: "Changes · 3"}, ...]

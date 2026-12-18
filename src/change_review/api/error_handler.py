@@ -16,7 +16,7 @@ from change_review.core.errors import (
     Forbidden,
     InvalidInput,
     NotFound,
-    PreconditionRequired,
+    TooLarge,
     Unauthorized,
 )
 
@@ -25,7 +25,7 @@ STATUS_OF_KIND: dict[type[AppError], int] = {
     NotFound: 404,
     Conflict: 409,
     InvalidInput: 422,
-    PreconditionRequired: 428,
+    TooLarge: 413,
     Unauthorized: 401,
     Forbidden: 403,
 }

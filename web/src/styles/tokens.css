@@ -122,6 +122,7 @@
 
   /* Depth: only floating panels (popover, dialog) get a shadow; cards never do */
   --shadow: 0 1px 2px #14143c0d, 0 24px 48px -24px #282c7847;
+  --scrim: rgba(13, 13, 13, 0.28); /* behind a modal dialog (M36) */
 
   /* Motion (peekcode) */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
@@ -138,6 +139,7 @@
   --sidebar: #151518;
   --hover: #24242a;
   --press: rgba(255, 255, 255, 0.08);
+  --scrim: rgba(0, 0, 0, 0.55);
   --press-hover: rgba(255, 255, 255, 0.14);
 
   --ink: #ededf0;

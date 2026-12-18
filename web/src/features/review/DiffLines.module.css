@@ -12,21 +12,83 @@
   animation: var(--fade-in); /* the lines come after the heading: they fade in when they load */
 }
 
-.line {
-  display: flex;
-  min-width: max-content;
+/* One grid for all rows, as wide as the longest line (or the box, if wider): every row stretches to it, so a row's
+   color covers the full scroll width. */
+.rows {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
 }
 
-.line[data-sign="+"] {
+.row {
+  display: flex;
+}
+
+.row[data-sign="+"] {
   background: var(--pass-bg);
 }
 
-.line[data-sign="-"] {
+.row[data-sign="-"] {
   background: var(--fail-bg);
 }
 
-.line[data-faded] {
+/* A question's lines (M18). */
+.row[data-mark] {
+  background: var(--accent-bg);
+}
+
+.row[data-faded]:not([data-mark]) {
   opacity: 0.8;
+}
+
+/* Round 6: the dot column, only in a file with notes. The button fills the cell (an easy target); the dot is drawn
+   in its middle and grows a little on hover or focus. */
+.dotCell {
+  flex: none;
+  display: flex;
+  width: 18px;
+}
+
+.dot {
+  position: relative;
+  width: 18px;
+  height: 100%;
+  min-height: 1.55em;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  transition: transform var(--fast) var(--ease);
+}
+
+.dot:hover::after,
+.dot:focus-visible::after {
+  transform: translate(-50%, -50%) scale(1.5);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+/* The note in the popover: body text, a bit wider than a badge's help. */
+.noteTip {
+  max-width: min(380px, calc(100vw - 16px));
+  line-height: 1.55;
+  color: var(--ink);
 }
 
 .number {
@@ -44,11 +106,11 @@
   user-select: none;
 }
 
-.line[data-sign="+"] .sign {
+.row[data-sign="+"] .sign {
   color: var(--pass);
 }
 
-.line[data-sign="-"] .sign {
+.row[data-sign="-"] .sign {
   color: var(--fail);
 }
 

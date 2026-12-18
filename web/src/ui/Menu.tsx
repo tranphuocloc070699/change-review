@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./Menu.module.css";
 
 export type MenuItem = {
-  label: string; // "Accept all changes (2)": also the item's accessible name
+  label: string; // "Run tests": also the item's accessible name
   icon: ReactNode;
   disabled?: boolean;
   checked?: boolean; // set for one of a set of choices (Theme: dark): a menuitemradio with aria-checked

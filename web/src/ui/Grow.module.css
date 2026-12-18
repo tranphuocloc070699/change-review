@@ -1,0 +1,24 @@
+/* Open and shut by height (round 7, ~/.agents/practices/ui.md): the row grows from 0fr to 1fr, the height the content
+   needs (motion.css: --slow, --ease), so what's under it slides instead of jumping. */
+
+.grow {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden; /* shut: not seen or read, even the parts the clip would show */
+  transition:
+    grid-template-rows var(--slow) var(--ease),
+    opacity var(--slow) var(--ease),
+    visibility var(--slow); /* stays visible while it slides, either way */
+}
+
+.grow[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+}

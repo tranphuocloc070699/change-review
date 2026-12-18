@@ -1,38 +1,56 @@
-// The review: header, the two tabs, and the cards of the picked tab; or a file from the files panel (M12).
+// The review: header, the tabs, and the picked tab's content; or a file from the files panel (M12).
+// Changes: one card per changed file (M27). Diagram: the map and the questions (M18), made in App.tsx.
 import { LayoutGroup, motion } from "motion/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { ReviewView } from "../../api/client";
-import { DonePanel } from "./DonePanel";
+import { FileCard } from "./FileCard";
 import { FileView } from "./FileView";
 import type { Notice } from "./MoreMenu";
 import { ReviewHeader } from "./ReviewHeader";
 import { RunPanel } from "./RunPanel";
 import styles from "./ReviewPage.module.css";
-import { StepCard } from "./StepCard";
 import { type TabId, Tabs } from "./Tabs";
-import { TestCard } from "./TestCard";
 
 type Props = {
   view: ReviewView;
-  openFile: string | null; // "src/app/maven.py": picked in the files panel; shown as a third tab
+  openFile: string | null; // "src/app/maven.py": picked in the files panel; shown as a last tab
   onCloseFile: () => void;
+  diagram: ReactNode; // the Diagram tab's content (M18), made in App.tsx: features meet only there
+  changesButton?: ReactNode; // "What changed" in the header (M26), made in App.tsx
+  panelsButton?: ReactNode; // "Hide side panels" in the header (M30), made in App.tsx
+  changesNotice?: ReactNode; // "Updated 10:42:15 · maven.py (your file)" under the header (M26), made in App.tsx
+  picker?: (face: ReactNode) => ReactNode; // the change picker; the avatar + title become its button (M32)
+  notesBox?: ReactNode; // "Write notes with the agent" above the cards (M29), made in App.tsx
+  avatar?: ReactNode; // the picked choice's avatar left of the title (M32), made in App.tsx
+  dimmed?: boolean; // another choice is loading for more than 150 ms (M32): the old diff fades to .45
+  switched?: number; // 2 after two switches (M32): the content is keyed on it, so the new cards rise in
+  onInstall: (command: string) => void; // M36: the run panel's install command, for the terminal (App.tsx)
 };
 
-export function ReviewPage({ view, openFile, onCloseFile }: Props) {
-  const [picked, setPicked] = useState<"changes" | "tests">("changes");
-  // A file you picked in the panel wins; Changes or Tests closes it.
+export function ReviewPage({
+  view,
+  openFile,
+  onCloseFile,
+  diagram,
+  changesButton,
+  panelsButton,
+  changesNotice,
+  picker,
+  notesBox,
+  avatar,
+  dimmed = false,
+  switched = 0,
+  onInstall,
+}: Props) {
+  const [picked, setPicked] = useState<"changes" | "diagram">("changes");
+  // A file you picked in the panel wins; Changes or Diagram closes it.
   const tab: TabId = openFile === null ? picked : "file";
-  // One line under the header for what belongs to no card: Accept all stopped, or the notes of Accept all tests.
+  // One line under the header for a refusal that belongs to no card: "Run tests refused".
   const [notice, setNotice] = useState<Notice | null>(null);
-  // After Done the cards give way to the report; a file you pick still opens, next to a Report tab.
-  const report = view.done ? view.report : null;
-  const tabs: { id: TabId; label: string }[] =
-    report !== null
-      ? [{ id: "report", label: "Report" }]
-      : [
-          { id: "changes", label: `Changes · ${view.steps.length}` },
-          { id: "tests", label: `Tests · ${view.tests.length}` },
-        ];
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "changes", label: `Changes · ${view.files.length}` },
+    { id: "diagram", label: "Diagram" },
+  ];
   if (openFile !== null) {
     tabs.push({ id: "file", label: openFile.split("/").pop() ?? openFile });
   }
@@ -41,73 +59,71 @@ export function ReviewPage({ view, openFile, onCloseFile }: Props) {
     if (id === "file") {
       return;
     }
-    if (id !== "report") {
-      setPicked(id);
-    }
+    setPicked(id);
     onCloseFile();
   }
 
   return (
     <main className={styles.main}>
-      <ReviewHeader view={view} onNotice={setNotice} />
-      <RunPanel running={view.running} lastRun={view.last_run} />
-      {view.read_only && (
-        <div role="status" className={styles.banner}>
-          Read-only: change {view.newer_change} is newer. Ask your agent for a
-          new change to redo it.
-        </div>
-      )}
+      <ReviewHeader
+        view={view}
+        onNotice={setNotice}
+        extra={
+          <>
+            {changesButton}
+            {panelsButton}
+          </>
+        }
+        picker={picker}
+        avatar={avatar}
+      />
+      {changesNotice}
+      <RunPanel
+        running={view.running}
+        lastRun={view.last_run}
+        onInstall={onInstall}
+      />
       {notice !== null && (
-        <div
-          role={notice.tone === "error" ? "alert" : "note"}
-          aria-label={notice.label}
-          className={notice.tone === "error" ? styles.notice : styles.warning}
-        >
+        <div role="alert" aria-label={notice.label} className={styles.notice}>
           {notice.text}
         </div>
       )}
-      {report !== null && openFile === null ? (
-        <DonePanel report={report} wait={view.wait} />
-      ) : (
-        <>
-          <Tabs tabs={tabs} current={tab} onPick={pickTab} />
-          {/* layoutScroll: the cards' layout moves (Card) measure inside this scrolling box, so a scroll is no move.
-              LayoutGroup: a card that grows makes the cards below measure too, so they slide down. */}
-          <LayoutGroup>
-            <motion.section
-              layoutScroll
-              role="tabpanel"
-              id={`panel-${tab}`}
-              aria-labelledby={`tab-${tab}`}
-              className={styles.panel}
-            >
-              {openFile !== null ? (
-                <FileView key={openFile} path={openFile} view={view} />
-              ) : tab === "changes" ? (
-                <>
-                  <p className={styles.hint}>
-                    Each step is one file. Accept copies it into the project; or
-                    type it yourself and click I typed it.
-                  </p>
-                  {view.steps.map((step, index) => (
-                    <StepCard key={step.id} step={step} number={index + 1} />
-                  ))}
-                </>
-              ) : (
-                <>
-                  <p className={styles.hint}>
-                    Accept writes the test into the project with the ai_generated
-                    mark; you take the mark off once you've read it.
-                  </p>
-                  {view.tests.map((test, index) => (
-                    <TestCard key={test.name} test={test} index={index} />
-                  ))}
-                </>
-              )}
-            </motion.section>
-          </LayoutGroup>
-        </>
-      )}
+      <Tabs tabs={tabs} current={tab} onPick={pickTab} />
+      {/* layoutScroll: the cards' layout moves (Card) measure inside this scrolling box, so a scroll is no move.
+          LayoutGroup: a card that grows makes the cards below measure too, so they slide down. */}
+      <LayoutGroup>
+        <motion.section
+          layoutScroll
+          role="tabpanel"
+          id={`panel-${tab}`}
+          aria-labelledby={`tab-${tab}`}
+          aria-busy={dimmed}
+          className={styles.panel}
+          data-dimmed={dimmed}
+        >
+          {/* A new key after each switch remounts the content: the cards rise 8 px (not 28) on another choice. */}
+          <div
+            key={switched}
+            className={switched > 0 ? styles.switched : styles.content}
+          >
+            {openFile !== null ? (
+              <FileView key={openFile} path={openFile} marked={null} />
+            ) : tab === "diagram" ? (
+              diagram
+            ) : view.files.length === 0 ? (
+              // The server refuses to start with nothing changed (PLAN M27.1); this only shows if that ever slips.
+              <p className={styles.empty}>Nothing changed: no file to show.</p>
+            ) : (
+              <>
+                {notesBox}
+                {view.files.map((file, index) => (
+                  <FileCard key={file.path} file={file} index={index} />
+                ))}
+              </>
+            )}
+          </div>
+        </motion.section>
+      </LayoutGroup>
     </main>
   );
 }

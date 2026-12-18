@@ -1,5 +1,5 @@
 // Light or dark (M10). The choice ("system", "light", "dark") is kept in this browser, not in the project: it is how
-// you like to read, not part of the review. "system" follows macOS live. tokens.css reads <html data-theme>.
+// you like to read, not part of the review. Dark until you pick (M17). "system" follows macOS live. tokens.css reads <html data-theme>.
 // A switch cross-fades the whole page (a View Transition, M14); the first paint and reduced motion don't.
 import { useSyncExternalStore } from "react";
 
@@ -25,14 +25,18 @@ export function crossFades(reducedMotion: boolean, browserCan: boolean): boolean
   return browserCan && !reducedMotion;
 }
 
-export function readChoice(): ThemeChoice {
-  const saved = localStorage.getItem(KEY); // "dark", or null before the first pick
+/** The saved choice ("light"), or dark when there is none yet or it is not one we know. */
+export function choiceFrom(saved: string | null): ThemeChoice {
   for (const choice of THEME_CHOICES) {
     if (choice === saved) {
       return choice;
     }
   }
-  return "system";
+  return "dark";
+}
+
+export function readChoice(): ThemeChoice {
+  return choiceFrom(localStorage.getItem(KEY)); // "dark", or null before the first pick
 }
 
 /** Set <html data-theme> now, and again whenever the system theme changes. main.tsx calls it once, before render. */

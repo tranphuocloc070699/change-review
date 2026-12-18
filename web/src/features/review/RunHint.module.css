@@ -1,0 +1,36 @@
+/* Why Run tests didn't run (M33): the hint's lines, then Retry or one button per setup. */
+
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 6px;
+  animation: var(--fade-in);
+}
+
+.first,
+.line {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.first {
+  color: var(--fail);
+  font-weight: 500;
+}
+
+.line {
+  color: var(--mute);
+}
+
+.hint a {
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}

@@ -18,18 +18,37 @@
   --stagger-row: 30ms; /* tree rows */
 
   --reveal: rise var(--slow) var(--ease) both; /* panels, cards */
+  --reveal-near: rise-near var(--slow) var(--ease) both; /* the cards of another pick (M32): 8 px, not 28 */
   --pop-in: pop-up var(--pop) var(--ease) both; /* pills, menus, small boxes, a new tab */
   --drop-in: drop var(--fast) var(--ease) both; /* the rows of a folder you open */
   --slide-in: slide-in var(--slow) var(--ease) both; /* comes from the right: your message, the terminal */
   --slide-back: slide-back var(--slow) var(--ease) both; /* comes back from the left: the chat after the terminal */
   --fade-in: fade-in var(--fast) var(--ease) both; /* text that swaps in place: a title, a file's lines */
   --breathe: breathe 1.2s ease-in-out infinite; /* "Thinking…" while the agent works */
+  --pulse: pulse 1.6s ease-out infinite; /* the green dot of Unchecked work (M32): a ring that grows and fades */
 }
 
 @keyframes rise {
   from {
     opacity: 0;
     transform: translateY(28px);
+  }
+}
+
+@keyframes rise-near {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pass) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
   }
 }
 

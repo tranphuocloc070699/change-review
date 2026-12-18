@@ -2,7 +2,7 @@
 // "Changed only" keeps the change's files and their folders, and opens those folders unless you closed one.
 import type { FileEntry } from "../../api/client";
 
-export type FileKind = NonNullable<FileEntry["kind"]>; // "new" | "changed"
+export type FileKind = NonNullable<FileEntry["kind"]>; // "new" | "changed" | "deleted"
 
 export type TreeRow = {
   path: string; // "src/app" or "src/app/maven.py"

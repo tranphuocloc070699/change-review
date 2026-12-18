@@ -9,9 +9,10 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Locator, Page, Request, expect
 
+from helpers import after_side_lines
+
 pytestmark = [pytest.mark.ai_generated, pytest.mark.e2e]
 
-AI = "docs/project-files"
 BASE_PY = '''"""One shape for a test we found."""
 
 from dataclasses import dataclass
@@ -39,7 +40,7 @@ def _color(word: Locator) -> str:
 
 
 # A11.1
-def test_e2e_step_code_colored(page: Page, live_server: str) -> None:
+def test_e2e_file_card_code_colored(page: Page, live_server: str) -> None:
     origin = live_server.split("/?")[0]  # "http://127.0.0.1:53122"
     requested: list[str] = []
 
@@ -50,24 +51,27 @@ def test_e2e_step_code_colored(page: Page, live_server: str) -> None:
     page.emulate_media(color_scheme="light")
     page.goto(live_server)
 
-    code = page.get_by_role("article", name="TestCase and Adapter").locator("pre code")
+    code = page.get_by_role("article", name="src/app/base.py").get_by_role("group", name="Code")
     word = code.get_by_text("class", exact=True)
     expect(word).to_be_visible()
 
     expect(word).to_have_css("color", page.evaluate(TOKEN_COLOR, "--syn-keyword"))
-    assert code.inner_text().rstrip("\n") == BASE_PY.rstrip("\n")
+    assert after_side_lines(code) == BASE_PY.splitlines()
     outside = [url for url in requested if not url.startswith(origin)]
     assert outside == []
 
 
 # A11.2
 def test_e2e_code_colors_follow_theme(page: Page, live_server: str) -> None:
-    page.emulate_media(color_scheme="light")
     page.goto(live_server)
-    code = page.get_by_role("article", name="TestCase and Adapter").locator("pre code")
+    code = page.get_by_role("article", name="src/app/base.py").get_by_role("group", name="Code")
     word = code.get_by_text("class", exact=True)
     expect(word).to_be_visible()
-    light = _color(word)
+    page.get_by_role("button", name="More actions").click()
+    page.get_by_role("menuitemradio", name="Theme: light").click()  # the page starts dark (M17)
+    expect(page.locator("html")).to_have_attribute("data-theme", "light")
+    light = page.evaluate(TOKEN_COLOR, "--syn-keyword")
+    expect(word).to_have_css("color", light)
 
     page.get_by_role("button", name="More actions").click()
     page.get_by_role("menuitemradio", name="Theme: dark").click()
@@ -81,12 +85,12 @@ def test_e2e_code_colors_follow_theme(page: Page, live_server: str) -> None:
 # A11.3
 def test_e2e_colored_code_is_text(page: Page, live_server: str, project: Path) -> None:
     line = 'x = "<img src=x onerror=window.__x=1>"'
-    (project / AI / "src/app/base.py").write_text(line + "\n")
+    (project / "src/app/base.py").write_text(line + "\n")
 
     page.goto(live_server)
 
-    card = page.get_by_role("article", name="TestCase and Adapter")
-    code = card.locator("pre code")
+    card = page.get_by_role("article", name="src/app/base.py")
+    code = card.get_by_role("group", name="Code")
     expect(code.get_by_text("<img", exact=False)).to_be_visible()
     expect(code).to_contain_text(line)
     expect(card.locator("img")).to_have_count(0)

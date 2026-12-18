@@ -11,12 +11,11 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Browser, ConsoleMessage, Page, expect
 
-from helpers import NOTES
+from helpers import NOTES, after_side_lines
 
 pytestmark = [pytest.mark.ai_generated, pytest.mark.e2e]
 
 REVIEW = f"{NOTES}/004-maven-tests.review.json"
-AI = "docs/project-files"
 REPO = Path(__file__).parents[2]
 
 
@@ -25,66 +24,41 @@ def test_page_header_and_tabs(page: Page, live_server: str) -> None:
     page.goto(live_server)
 
     expect(page.get_by_role("heading", name="Find a Maven project's tests")).to_be_visible()
-    changes = page.get_by_role("tab", name="Changes · 3")
+    changes = page.get_by_role("tab", name="Changes · 4")
     expect(changes).to_be_visible()
-    expect(page.get_by_role("tab", name="Tests · 3")).to_be_visible()
+    expect(page.get_by_role("tab", name="Diagram")).to_be_visible()
     expect(changes).to_have_attribute("aria-selected", "true")
 
 
 # A3.2
-def test_step_cards(page: Page, live_server: str, project: Path) -> None:
+def test_file_cards(page: Page, live_server: str, project: Path) -> None:
     page.goto(live_server)
 
     cards = page.get_by_role("article")
-    expect(cards).to_have_count(3)
-    base = page.get_by_role("article", name="TestCase and Adapter")
-    expect(base).to_contain_text("src/app/base.py")
-    expect(base).to_contain_text("One shape for a test we found.")
-    expect(base).to_contain_text("TestCase is a frozen dataclass.")
-    expect(base.get_by_text("Not in the project", exact=True)).to_be_visible()
-    maven = page.get_by_role("article", name="MavenAdapter")
-    expect(maven.get_by_text("Same as project-files", exact=True)).to_be_visible()
-    init = page.get_by_role("article", name="Register the adapter")
-    expect(init.get_by_text("Different", exact=True)).to_be_visible()
+    expect(cards).to_have_count(4)
+    base = page.get_by_role("article", name="src/app/base.py")
+    expect(base.get_by_text("new", exact=True)).to_be_visible()
+    maven = page.get_by_role("article", name="src/app/maven.py")
+    expect(maven.get_by_text("new", exact=True)).to_be_visible()
+    init = page.get_by_role("article", name="src/app/__init__.py")
+    expect(init.get_by_text("changed", exact=True)).to_be_visible()
     for card, path in [(base, "src/app/base.py"), (maven, "src/app/maven.py"), (init, "src/app/__init__.py")]:
-        code = card.locator("pre code")
-        assert code.text_content() == (project / AI / path).read_text()
+        code = card.get_by_role("group", name="Code")  # M25: the diff; its after side is the project's file
+        assert after_side_lines(code) == (project / path).read_text().splitlines()
 
 
 # A3.3
 def test_code_is_text(page: Page, live_server: str, project: Path) -> None:
     evil = '<img src=x onerror="window.__x=1">'
-    (project / AI / "src/app/base.py").write_text(evil)
+    (project / "src/app/base.py").write_text(evil)
 
     page.goto(live_server)
 
-    base = page.get_by_role("article", name="TestCase and Adapter")
-    expect(base.locator("pre code")).to_have_text(evil)
+    base = page.get_by_role("article", name="src/app/base.py")
+    code = base.get_by_role("group", name="Code")
+    expect(code).to_contain_text(evil)
+    assert after_side_lines(code) == [evil]
     assert page.evaluate("window.__x") is None
-
-
-# A3.4
-def test_edited_in_chat_line(page: Page, live_server: str) -> None:
-    page.goto(live_server)
-
-    maven = page.get_by_role("article", name="MavenAdapter")
-
-    expect(maven).to_contain_text("Edited in chat: use a small parser, not a regex")
-
-
-# A3.5
-def test_test_cards_folded(page: Page, live_server: str) -> None:
-    page.goto(live_server)
-    page.get_by_role("tab", name="Tests · 3").click()
-
-    cards = page.get_by_role("article")
-    expect(cards).to_have_count(3)
-    card = page.get_by_role("article", name="test_detect_maven_project")
-    code = card.get_by_text("def test_detect_maven_project")
-    expect(code).to_have_count(0)
-    card.get_by_role("button", name="Show code").click()
-
-    expect(card.get_by_text("def test_detect_maven_project")).to_be_visible()
 
 
 # A3.6
@@ -131,11 +105,11 @@ def test_no_console_errors(page: Page, live_server: str) -> None:
     page.on("pageerror", keep_page_error)
 
     page.goto(live_server)
-    expect(page.get_by_role("article")).to_have_count(3)
-    page.get_by_role("tab", name="Tests · 3").click()
-    expect(page.get_by_role("article", name="test_detect_maven_project")).to_be_visible()
-    page.get_by_role("tab", name="Changes · 3").click()
-    expect(page.get_by_role("article", name="MavenAdapter")).to_be_visible()
+    expect(page.get_by_role("article")).to_have_count(4)
+    page.get_by_role("tab", name="Diagram").click()
+    expect(page.get_by_role("tab", name="Diagram")).to_have_attribute("aria-selected", "true")
+    page.get_by_role("tab", name="Changes · 4").click()
+    expect(page.get_by_role("article", name="src/app/maven.py")).to_be_visible()
 
     assert errors == []
 

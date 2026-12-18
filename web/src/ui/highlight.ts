@@ -28,6 +28,15 @@ const LANGUAGES = {
   ini: () => import("shiki/langs/ini.mjs"),
   xml: () => import("shiki/langs/xml.mjs"),
   dotenv: () => import("shiki/langs/dotenv.mjs"),
+  // M20: every test language, plus the ones the playground repos use.
+  csharp: () => import("shiki/langs/csharp.mjs"),
+  rust: () => import("shiki/langs/rust.mjs"),
+  dart: () => import("shiki/langs/dart.mjs"),
+  php: () => import("shiki/langs/php.mjs"),
+  swift: () => import("shiki/langs/swift.mjs"),
+  go: () => import("shiki/langs/go.mjs"),
+  kotlin: () => import("shiki/langs/kotlin.mjs"),
+  ruby: () => import("shiki/langs/ruby.mjs"),
 };
 
 export type Language = keyof typeof LANGUAGES; // "python"
@@ -53,10 +62,21 @@ const BY_EXTENSION: Record<string, Language> = {
   sql: "sql",
   html: "html",
   ini: "ini",
+  cs: "csharp",
+  rs: "rust",
+  dart: "dart",
+  php: "php",
+  swift: "swift",
+  go: "go",
+  kt: "kotlin",
+  kts: "kotlin",
+  rb: "ruby",
 };
 const BY_NAME: Record<string, Language> = {
   ".env": "dotenv",
   "pom.xml": "xml",
+  Gemfile: "ruby",
+  Rakefile: "ruby",
 };
 // What a chat answer's ```lang may say -> the same ids.
 const ALIASES: Record<string, Language> = {
@@ -69,6 +89,16 @@ const ALIASES: Record<string, Language> = {
   markdown: "markdown",
   xml: "xml",
   dotenv: "dotenv",
+  csharp: "csharp",
+  "c#": "csharp",
+  rust: "rust",
+  dart: "dart",
+  php: "php",
+  swift: "swift",
+  go: "go",
+  golang: "go",
+  kotlin: "kotlin",
+  ruby: "ruby",
 };
 
 

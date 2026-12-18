@@ -2,7 +2,7 @@
 
 An init script (`RECORDER`) records what moves: CSS keyframes by name, CSS transitions by property, `Element.animate`
 calls (motion's exits), inline styles that set a transform (motion's layout moves) and View Transitions. Each record
-says where it ran as "role:name" of the nearest element a user would point at ("article:TestCase and Adapter").
+says where it ran as "role:name" of the nearest element a user would point at ("article:src/app/base.py").
 """
 
 import pytest
@@ -10,16 +10,13 @@ from playwright.sync_api import Page, expect
 
 pytestmark = [pytest.mark.ai_generated, pytest.mark.e2e]
 
-ACCEPT = "Accept: copy into the project"
-REJECT = "Reject this change"
-STEPS = ["TestCase and Adapter", "MavenAdapter", "Register the adapter"]
-TESTS = ["test_detect_maven_project", "test_list_tests_sorted", "test_no_pom_is_not_maven"]
+CARDS = ["src/app/__init__.py", "src/app/base.py", "src/app/maven.py", "tests/test_maven.py"]
 
 RECORDER = """
 (() => {
   const records = [];
   window.__motion = records;
-  // "article:TestCase and Adapter": the nearest button, link, role, article, section or heading around the node.
+  // "article:src/app/base.py": the nearest button, link, role, article, section or heading around the node.
   function hostOf(node) {
     const element = node instanceof Element ? node : node.parentElement;
     const host = element ? element.closest("button,a,[role],article,section,h2") : null;
@@ -71,7 +68,7 @@ MATCH = """([kind, animation, host, text]) => window.__motion.filter((r) =>
 def _open(page: Page, live_server: str) -> None:
     page.add_init_script(RECORDER)
     page.goto(live_server)
-    expect(page.get_by_role("article", name="TestCase and Adapter")).to_be_visible()
+    expect(page.get_by_role("article", name="src/app/base.py")).to_be_visible()
 
 
 def _clear(page: Page) -> None:
@@ -105,46 +102,38 @@ def _first_per_host(records: list[dict[str, str]], hosts: list[str]) -> list[dic
     return firsts
 
 
-# A14.1
-def test_e2e_accept_and_undo_move(page: Page, live_server: str) -> None:
-    _open(page, live_server)
-    card = page.get_by_role("article", name="TestCase and Adapter")
-
-    card.get_by_role("button", name=ACCEPT).click()
-
-    _moved(page, "keyframes", animation="pop-up", host="article:TestCase and Adapter", text="Copied to project")
-    _moved(page, "transition", animation="border", host="article:TestCase and Adapter")
-    _moved(page, "keyframes", animation="pop-up", host="button:Undo")
-    _clear(page)
-    card.get_by_role("button", name="Undo").click()
-    exits = page.evaluate(MATCH, ["animate", "", "TestCase and Adapter", "Copied to project"])
-    if not exits:
-        exits = _moved(page, "transform", host="article:TestCase and Adapter", text="Copied to project")
-    assert exits
-    expect(card.get_by_text("Copied to project", exact=True)).to_have_count(0)
+def _is_card(record: dict[str, str]) -> bool:
+    """The record is the card itself: an article's text starts with its name, the file's path."""
+    return record["text"].startswith(record["host"].removeprefix("article:"))
 
 
 # A14.2
-def test_e2e_reject_box_moves_cards_below(page: Page, live_server: str) -> None:
+def test_e2e_fold_moves_cards_below(page: Page, live_server: str) -> None:
     _open(page, live_server)
+    card = page.get_by_role("article", name="src/app/__init__.py")
+    expect(card.get_by_role("group", name="Code")).to_be_visible()
+    _clear(page)
 
-    page.get_by_role("article", name="TestCase and Adapter").get_by_role("button", name=REJECT).click()
+    card.get_by_role("button", name="Hide code").click()
 
-    _moved(page, "keyframes", animation="pop-up", host="article:TestCase and Adapter", text="Why? (optional)")
-    _moved(page, "transform", host="article:MavenAdapter")
+    _moved(page, "transform", host="article:src/app/base.py")
 
 
 # A14.3
 def test_e2e_tab_switch_moves(page: Page, live_server: str) -> None:
     _open(page, live_server)
+    page.get_by_role("tab", name="Diagram").click()
+    expect(page.get_by_role("article", name="src/app/base.py")).to_have_count(0)
     _clear(page)
 
-    page.get_by_role("tab", name="Tests · 3").click()
+    page.get_by_role("tab", name="Changes · 4").click()
 
-    _moved(page, "transform", host="tab:Tests · 3")
-    for name in TESTS:
-        _moved(page, "keyframes", animation="rise", host=f"article:{name}")
-    rises = _first_per_host(page.evaluate(MATCH, ["keyframes", "rise", "article:", ""]), TESTS)
+    _moved(page, "transform", host="tab:Changes · 4")
+    for name in CARDS:  # the card's own rise: its text starts with its path (the code's rise has no path)
+        _moved(page, "keyframes", animation="rise", host=f"article:{name}", text=name)
+    # The cards' own rises: the code inside a card rises too (data-reveal), with no delay of its own.
+    cards = [record for record in page.evaluate(MATCH, ["keyframes", "rise", "article:", ""]) if _is_card(record)]
+    rises = _first_per_host(cards, CARDS)
     delays = [_delay_ms(record) for record in rises]
     assert delays == sorted(delays)
     assert delays[0] < delays[-1]
@@ -195,26 +184,8 @@ def test_e2e_theme_switch_crossfades(page: Page, live_server: str) -> None:
     assert len(_moved(page, "view-transition")) == 1
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     page.reload()
-    expect(page.get_by_role("article", name="TestCase and Adapter")).to_be_visible()
+    expect(page.get_by_role("article", name="src/app/base.py")).to_be_visible()
     assert page.evaluate(MATCH, ["view-transition", "", "", ""]) == []
-
-
-# A14.7
-def test_e2e_done_and_reopen_move(page: Page, live_server: str) -> None:
-    _open(page, live_server)
-    page.get_by_role("button", name="More actions").click()
-    page.get_by_role("menuitem", name="Accept all changes (3)").click()
-    page.get_by_role("button", name="More actions").click()
-    page.get_by_role("menuitem", name="Accept all tests (3)").click()
-    _clear(page)
-
-    page.get_by_role("button", name="Done, send to agent").click()
-
-    _moved(page, "keyframes", animation="rise", host="region:Report")
-    _clear(page)
-    page.get_by_role("button", name="Reopen").click()
-    for title in STEPS:
-        _moved(page, "keyframes", animation="rise", host=f"article:{title}")
 
 
 # A14.8
@@ -239,7 +210,8 @@ def test_e2e_chat_answer_moves(page: Page, live_server: str) -> None:
 
     _moved(page, "keyframes", animation="slide-in", host="log:", text="sleep 1")
     _moved(page, "keyframes", animation="breathe", text="Thinking")
-    _moved(page, "keyframes", animation="pop-up", host="log:", text="woke up")
+    # M34: the answer is an article, and it pops in with its first letters ("w"): the rest flows in after.
+    _moved(page, "keyframes", animation="pop-up", host="article:Agent answer")
     expect(log.get_by_text("woke up")).to_have_count(1)
     page.wait_for_timeout(500)  # the history refetch after the stream
     assert page.evaluate("window.__mostAnswers") == 1
@@ -250,8 +222,8 @@ def test_e2e_terminal_swap_moves(page: Page, live_server: str) -> None:
     _open(page, live_server)
     box = page.get_by_role("textbox", name="Message")
 
-    box.fill("/terminal")
-    page.get_by_role("menuitem", name="/terminal").click()
+    box.fill("/t")
+    page.get_by_role("menuitem", name="/t", exact=True).click()
 
     _moved(page, "keyframes", animation="slide-in", host="section:Terminal")
     _moved(page, "keyframes", animation="fade-in", host="h2:Terminal")
@@ -259,8 +231,8 @@ def test_e2e_terminal_swap_moves(page: Page, live_server: str) -> None:
     page.get_by_role("button", name="Back to chat").click()
     _moved(page, "keyframes", animation="slide-back", host="log:Chat messages")
     _clear(page)
-    box.fill("/terminal")
-    page.get_by_role("menuitem", name="/terminal").click()
+    box.fill("/t")
+    page.get_by_role("menuitem", name="/t", exact=True).click()
     _moved(page, "keyframes", animation="slide-in", host="section:Terminal")
 
 
@@ -270,9 +242,10 @@ def test_e2e_reduced_motion_still(page: Page, live_server: str) -> None:
     _open(page, live_server)
     nav = page.get_by_role("navigation", name="Project files")
 
-    page.get_by_role("article", name="TestCase and Adapter").get_by_role("button", name=ACCEPT).click()
-    expect(page.get_by_text("Copied to project", exact=True)).to_be_visible()
-    page.get_by_role("tab", name="Tests · 3").click()
+    card = page.get_by_role("article", name="src/app/base.py")
+    card.get_by_role("button", name="Hide code").click()
+    expect(card.get_by_role("button", name="Show code")).to_be_visible()
+    page.get_by_role("tab", name="Diagram").click()
     nav.get_by_role("button", name="tests", exact=True).click()
     nav.get_by_role("button", name="test_existing.py").click()
     expect(page.get_by_role("region", name="File")).to_be_visible()

@@ -1,0 +1,11 @@
+/* "Running cargo test in src-tauri · 0:12": grey, and the timer's digits keep their width as they tick. */
+
+.running {
+  font-size: var(--text-md);
+  color: var(--mute);
+  animation: var(--fade-in);
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+}

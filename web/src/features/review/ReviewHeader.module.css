@@ -1,4 +1,4 @@
-/* The mockup's header row: a mono number tag, a 16px title, a grey progress line. */
+/* The mockup's header row: a mono number tag, a 16px title with the source's grey label under it. */
 
 .header {
   display: flex;
@@ -6,6 +6,11 @@
   align-items: center;
   gap: 8px 12px;
   flex: none;
+}
+
+/* With the picker under the title, the avatar sits by the title's first line, not in the middle (M32). */
+.header[data-picking="true"] {
+  align-items: flex-start;
 }
 
 .number {
@@ -17,15 +22,24 @@
   color: var(--mute);
 }
 
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .title {
   margin: 0;
   font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.3;
+  animation: var(--fade-in);
 }
 
-.progress {
+.label {
+  margin: 0;
   font-size: var(--text-sm);
   color: var(--mute);
 }

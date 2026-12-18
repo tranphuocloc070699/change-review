@@ -9,11 +9,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from change_review.adapters.review_store import ReviewStore
+from change_review.adapters.review_store import load_review
 from change_review.api.security import is_own_origin
 from change_review.core.errors import BadReview
-from change_review.settings import Settings
-from helpers import NOTES, entry, login, make_project, review_json, run_cli, step
+from helpers import NOTES, login, make_project, review_json, run_cli
 
 pytestmark = pytest.mark.ai_generated
 
@@ -54,41 +53,28 @@ def test_is_own_origin() -> None:
 
 
 def test_cli_port_out_of_range(project: Path) -> None:
-    done = run_cli(project, ["open", "004", "--port", "99999", "--no-browser"])
+    done = run_cli(project, ["open", "--port", "99999", "--no-browser"])
 
     assert done.returncode == 2
     assert "0 to 65535" in done.stderr
     assert "Traceback" not in done.stderr
 
 
-# Accept copies the AI's file over the step's file: over .git/config, git would run what the file says.
+# A note on .git/config would make the page read git's own files.
 @pytest.mark.parametrize("file", [".git/config", ".GIT/hooks/pre-commit"])
-def test_review_refuses_step_file_in_git_folder(tmp_path: Path, file: str) -> None:
-    project = make_project(tmp_path, {f"{NOTES}/004-a.review.json": review_json(steps=[step(file=file)])})
-    store = ReviewStore(project, Settings())
+def test_review_refuses_note_file_in_git_folder(tmp_path: Path, file: str) -> None:
+    notes = [{"file": file, "line": 1, "note": "a"}]
+    project = make_project(tmp_path, {f"{NOTES}/004-a.review.json": review_json(line_notes=notes)})
 
     with pytest.raises(BadReview) as error:
-        store.load(project / NOTES / "004-a.review.json")
+        load_review(project / NOTES / "004-a.review.json")
 
     assert file in str(error.value)
     assert ".git" in str(error.value)
 
 
-def test_review_refuses_test_file_in_git_folder(tmp_path: Path) -> None:
-    review = review_json(tests=[entry(file=".git/hooks/test_x.py")])
-    project = make_project(tmp_path, {f"{NOTES}/004-a.review.json": review})
-    store = ReviewStore(project, Settings())
-
-    with pytest.raises(BadReview) as error:
-        store.load(project / NOTES / "004-a.review.json")
-
-    assert ".git/hooks/test_x.py" in str(error.value)
-
-
 def test_file_view_refuses_git_folder_in_any_case(client: TestClient, project: Path) -> None:
-    # A Mac's disk ignores case: ".GIT/config" opens ".git/config".
-    (project / ".GIT").mkdir()
-    (project / ".GIT" / "config").write_text("[core]\n")
+    # A Mac's disk ignores case: ".GIT/config" opens ".git/config" (the fixture is a real repo).
     login(client)
 
     response = client.get("/api/files/content", params={"path": ".GIT/config"})

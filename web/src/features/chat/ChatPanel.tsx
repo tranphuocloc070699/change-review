@@ -1,16 +1,16 @@
-// The chat column on the right: a resizable edge, the title and gear, the messages, and the input. `/terminal` turns
-// it into the agent's own terminal (M13); Back to chat hides that again, and it keeps running.
+// The chat column on the right: a resizable edge, the title and gear, the messages, and the input. `/t` turns it
+// into a terminal (M13); Back to chat hides that again, and it keeps running. Ctrl+` goes back and forth (M16).
+// M36: a command from the run panel (an install) opens the terminal and is typed in it.
 import { useQueryClient } from "@tanstack/react-query";
 import { MessageSquare, Settings2 } from "lucide-react";
-import { useState } from "react";
-import type { ChatTurn } from "../../api/client";
+import { useEffect, useState } from "react";
+import type { ChatAttachment, ChatTurn } from "../../api/client";
 import {
   askChat,
   clearChat,
   useChatHistory,
   useChatSettings,
 } from "../../api/queries";
-import { useChatTarget } from "../../state/chatTarget";
 import { Button } from "../../ui/Button";
 import { ResizeEdge } from "../../ui/ResizeEdge";
 import { ChatInput } from "./ChatInput";
@@ -18,14 +18,19 @@ import { ChatLog, type LiveTurn } from "./ChatLog";
 import styles from "./ChatPanel.module.css";
 import { ChatSettings } from "./ChatSettings";
 import type { Command } from "./SlashMenu";
-import { TerminalView } from "./TerminalView";
+import { isSwapKey } from "./swapKey";
+import TerminalView, { type Typed } from "./TerminalView";
 
 const WIDTH = { start: 360, min: 200, max: 640 };
 
-export function ChatPanel() {
+type Props = {
+  typed: Typed | null; // M36: a command to run in the terminal, from App.tsx
+  onTypedEnded: (code: number) => void; // M36: it ended with this exit code
+};
+
+export function ChatPanel({ typed, onTypedEnded }: Props) {
   const queryClient = useQueryClient();
   const history = useChatHistory();
-  const target = useChatTarget();
   const [width, setWidth] = useState(WIDTH.start);
   const [live, setLive] = useState<LiveTurn | null>(null);
   const [sentAt, setSentAt] = useState<number | null>(null); // where your last message went in the list
@@ -38,17 +43,42 @@ export function ChatPanel() {
   const [cameBack, setCameBack] = useState(false);
   const settings = useChatSettings(gearOpen);
 
-  async function send(message: string): Promise<void> {
+  // Ctrl+` anywhere on the page, the terminal included (TerminalView lets the key through to here).
+  useEffect(() => {
+    function onKey(event: KeyboardEvent): void {
+      if (!isSwapKey(event)) {
+        return;
+      }
+      event.preventDefault();
+      if (mode === "chat") {
+        openTerminal();
+      } else {
+        backToChat();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode]);
+
+  // M36: a command came to run: show the terminal, where it is typed.
+  useEffect(() => {
+    if (typed !== null) {
+      openTerminal();
+    }
+  }, [typed]);
+
+  async function send(message: string, files: ChatAttachment[]): Promise<void> {
+    const paths = files.map((file) => file.path);
     const question: ChatTurn = {
       role: "user",
       text: message,
-      step_id: target.stepId,
+      attachments: paths,
     };
     setError(null);
     setSentAt(history.data?.length ?? 0);
     setLive({ question, answer: "" });
     try {
-      await askChat(queryClient, message, target.stepId, (text) => {
+      await askChat(queryClient, message, paths, (text) => {
         setLive((now) =>
           now === null ? now : { ...now, answer: now.answer + text },
         );
@@ -64,13 +94,17 @@ export function ChatPanel() {
     if (command === "/clear") {
       void clear();
     }
-    if (command === "/terminal") {
-      setTerminalStarted(true);
-      setMode("terminal");
+    if (command === "/t") {
+      openTerminal();
     }
     if (command === "/chat") {
       backToChat();
     }
+  }
+
+  function openTerminal(): void {
+    setTerminalStarted(true);
+    setMode("terminal");
   }
 
   function backToChat(): void {
@@ -110,11 +144,18 @@ export function ChatPanel() {
               look="ghost"
               className={styles.enter}
               icon={
-                <MessageSquare size={16} strokeWidth={1.75} aria-hidden="true" />
+                <MessageSquare
+                  size={16}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               }
+              aria-label="Back to chat"
+              title="Back to chat (Ctrl+`)"
               onClick={backToChat}
             >
               Back to chat
+              <kbd className={styles.key}>⌃`</kbd>
             </Button>
           )}
           <button
@@ -133,24 +174,25 @@ export function ChatPanel() {
             onClose={() => setGearOpen(false)}
           />
         )}
-        {terminalStarted && <TerminalView hidden={mode !== "terminal"} />}
+        {terminalStarted && (
+          <TerminalView
+            hidden={mode !== "terminal"}
+            typed={typed}
+            onEnded={onTypedEnded}
+          />
+        )}
         {mode === "chat" && (
           <div className={cameBack ? styles.back : styles.body}>
-            <ChatLog
-              turns={history.data ?? []}
-              live={live}
-              sentAt={sentAt}
-            />
+            <ChatLog turns={history.data ?? []} live={live} sentAt={sentAt} />
             {error !== null && (
               <div role="alert" className={styles.error}>
                 {error}
               </div>
             )}
             <ChatInput
-              stepId={target.stepId}
               busy={live !== null}
-              onClearStep={() => target.setStepId(null)}
-              onSend={(message) => void send(message)}
+              focusOnMount={cameBack}
+              onSend={(message, files) => void send(message, files)}
               onCommand={runCommand}
             />
           </div>

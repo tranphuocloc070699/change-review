@@ -16,6 +16,11 @@
   flex-direction: column;
 }
 
+/* A side panel is hidden (M30): the column takes the room the panel gave, so long lines fit. */
+.shell[data-wide="true"] {
+  max-width: none;
+}
+
 .note {
   padding: 24px;
   color: var(--mute);

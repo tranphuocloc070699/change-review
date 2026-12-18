@@ -43,7 +43,7 @@ async def terminal(websocket: WebSocket) -> None:
     await websocket.accept()
     rows, cols = START_SIZE
     try:
-        session = await asyncio.to_thread(start_terminal, deps.context, rows, cols)
+        session = await asyncio.to_thread(start_terminal, deps.shown(), rows, cols)
     except ActionRefused as refused:
         await websocket.send_text(json.dumps({"type": "error", "message": str(refused)}))
         await websocket.close()

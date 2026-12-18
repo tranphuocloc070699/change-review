@@ -14,9 +14,11 @@ setup:
 web:
     npm run dev --prefix web
 
-# Run the server on a fresh copy of the sample project, with auto-reload; open the link it prints
+# Run the server on a fresh git repo of the sample project with change 004 not committed, with auto-reload
 dev:
     rm -rf .dev && mkdir .dev && cp -R tests/fixtures/sample_project .dev/project
+    cd .dev/project && git init -q && git add -A && git -c user.name=dev -c user.email=dev@example.com -c commit.gpgsign=false commit -qm base
+    cp -R tests/fixtures/sample_change/. .dev/project/
     @echo "Review page: http://127.0.0.1:8765/?token=dev"
     CHANGE_REVIEW_PROJECT=.dev/project CHANGE_REVIEW_TOKEN=dev uv run uvicorn change_review.server:dev_app --factory --reload --reload-dir src --host 127.0.0.1 --port 8765
 

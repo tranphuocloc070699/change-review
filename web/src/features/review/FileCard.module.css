@@ -1,0 +1,32 @@
+/* A file card's lines, sized as in the mockup's Changes tab: the path row, the fold, the diff. */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.path {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+.error {
+  font-size: var(--text-md);
+  color: var(--fail);
+  background: var(--fail-bg);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+}
+
+/* The file's diff (M25): it rises in when the fold opens; the rows fade in when they load. */
+.code {
+  animation: var(--reveal);
+}

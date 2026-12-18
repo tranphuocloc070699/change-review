@@ -1,0 +1,60 @@
+/* The install dialog (M36): a floating panel over the page, the command in mono. */
+
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  animation: var(--pop-in);
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+  animation: var(--fade-in);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.text,
+.note {
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  color: var(--ink-2);
+}
+
+.note {
+  color: var(--mute);
+}
+
+.text a {
+  color: var(--accent);
+}
+
+.command {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+}

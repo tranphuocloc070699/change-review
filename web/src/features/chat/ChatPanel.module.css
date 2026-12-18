@@ -11,6 +11,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
+  overflow: clip; /* a slide-in (the terminal, 16px from the right) never sticks out: no window scrollbar flash */
   display: flex;
   flex-direction: column;
 }
@@ -51,9 +52,10 @@
   animation: var(--slide-back);
 }
 
+/* 32px, as tall as the Back to chat pill: the bar keeps one height in chat and terminal, so nothing under it moves. */
 .gear {
-  height: 28px;
-  width: 28px;
+  height: 32px;
+  width: 32px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -74,4 +76,12 @@
   margin: 0 14px;
   font-size: var(--text-sm);
   color: var(--fail);
+}
+
+/* The Ctrl+` hint on Back to chat (M16). */
+.key {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--mute);
+  margin-left: 2px;
 }

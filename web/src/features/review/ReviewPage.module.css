@@ -5,7 +5,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  --main-gap: 12px; /* RunPanel cancels it while shut */
+  gap: var(--main-gap);
 }
 
 .panel {
@@ -16,22 +17,35 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  transition: opacity var(--fast) var(--ease);
 }
 
-.hint {
+/* Another choice is loading for more than 150 ms (M32): the old diff stays, faded, until the new one comes. */
+.panel[data-dimmed="true"] {
+  opacity: 0.45;
+}
+
+/* The content box adds no box of its own: the cards stay the panel's flex items, with its 12 px gap. */
+.content,
+.switched {
+  display: contents;
+}
+
+/* After a switch the cards rise 8 px, not the first load's 28 px; Card.tsx still sets each one's delay. */
+.switched article {
+  animation: var(--reveal-near);
+}
+
+/* No changed file: a calm dashed box, as the file view's empty note. */
+.empty {
   margin: 0;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
   font-size: var(--text-md);
   color: var(--mute);
-}
-
-.banner {
-  animation: var(--pop-in);
-  flex: none;
-  font-size: var(--text-md);
-  color: var(--warn);
-  background: var(--warn-bg);
-  border-radius: var(--radius-md);
-  padding: 8px 12px;
+  animation: var(--reveal);
 }
 
 .notice {
@@ -40,16 +54,6 @@
   font-size: var(--text-sm);
   color: var(--fail);
   background: var(--fail-bg);
-  border-radius: var(--radius-md);
-  padding: 6px 10px;
-}
-
-.warning {
-  animation: var(--pop-in);
-  flex: none;
-  font-size: var(--text-sm);
-  color: var(--warn);
-  background: var(--warn-bg);
   border-radius: var(--radius-md);
   padding: 6px 10px;
 }

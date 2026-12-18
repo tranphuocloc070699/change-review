@@ -4,11 +4,11 @@ import type { FileEntry } from "../../api/client";
 import { dropOrder, treeRows } from "./tree";
 
 const FILES: FileEntry[] = [
-  { path: "README.md", kind: null, step_id: null },
-  { path: "src/app/maven.py", kind: "changed", step_id: "maven" },
-  { path: "src/app/util.py", kind: null, step_id: null },
-  { path: "tests/test_maven.py", kind: "new", step_id: null },
-  { path: "docs/guide.md", kind: null, step_id: null },
+  { path: "README.md", kind: null },
+  { path: "src/app/maven.py", kind: "changed" },
+  { path: "src/app/util.py", kind: null },
+  { path: "tests/test_maven.py", kind: "new" },
+  { path: "docs/guide.md", kind: null },
 ];
 
 function names(rows: ReturnType<typeof treeRows>): string[] {
@@ -50,6 +50,24 @@ describe("treeRows", () => {
 
     expect(names(rows)).toEqual(["src", "tests", "  test_maven.py"]);
   });
+
+  it("keeps a deleted file in Changed only, so you can open what it had", () => {
+    const rows = treeRows(
+      [...FILES, { path: "src/app/old.py", kind: "deleted" }],
+      {},
+      true,
+    );
+
+    expect(names(rows)).toEqual([
+      "src",
+      "  app",
+      "    maven.py",
+      "    old.py",
+      "tests",
+      "  test_maven.py",
+    ]);
+    expect(rows[3]?.kind).toBe("deleted");
+  });
 });
 
 // M14: the rows of a folder you just opened drop in one after another; every other row has no wait.
@@ -70,7 +88,7 @@ describe("dropOrder", () => {
   it("stops at 10, so a big folder does not wait long", () => {
     const many: FileEntry[] = [];
     for (let n = 10; n < 30; n++) {
-      many.push({ path: `big/f${n}.py`, kind: null, step_id: null });
+      many.push({ path: `big/f${n}.py`, kind: null });
     }
     const rows = treeRows(many, { big: true }, false);
 

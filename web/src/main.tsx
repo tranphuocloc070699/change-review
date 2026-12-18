@@ -18,6 +18,7 @@ import { followTheme } from "./state/theme";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/motion.css";
+import "streamdown/styles.css"; // M34: the fade-in of new words in a chat answer
 
 const root = document.getElementById("root");
 if (root === null) {

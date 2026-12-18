@@ -1,0 +1,26 @@
+/* A round icon button, 32px like the chat's gear; filled while both panels are hidden. */
+
+.button {
+  height: 32px;
+  width: 32px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+.button:hover,
+.button[aria-pressed="true"] {
+  background: var(--hover);
+}
+
+.key {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--mute);
+}
