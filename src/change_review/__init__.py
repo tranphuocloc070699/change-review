@@ -3,4 +3,4 @@
 `__version__` is read by `cli.py` (`change-review --version`) and by the build (`pyproject.toml`).
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
