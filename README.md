@@ -126,7 +126,8 @@ newer.
 just setup   # Python and web dependencies, Chromium for the browser tests
 just check   # lint, web lint, web tests, web build, types check, all tests
 just build   # the wheel and the sdist in dist/, with a list of what is in them
-just formula # after the PyPI upload: packaging/homebrew/change-review.rb, to copy into the homebrew-tap repo
+just release 0.2.0 # ship: bump, check, build, PyPI upload (token in .env), Homebrew formula, push repo + tap
+just formula # only the formula: packaging/homebrew/change-review.rb for the version in dist/ (after the upload)
 just dev     # the server on a git copy of the sample project with change 004; open the link it prints
 ```
 

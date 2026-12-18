@@ -61,6 +61,55 @@ build: web-build
 formula:
     uv run python packaging/homebrew/make_formula.py
 
+# Ship a version (`just release 0.2.0`): bump, check, build, upload to PyPI, Homebrew formula, push repo + tap
+[confirm("Publish change-review to PyPI and Homebrew? PyPI never takes the same version twice.")]
+release version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    v="{{version}}"
+    init=src/change_review/__init__.py
+    tap=https://github.com/tranphuocloc070699/homebrew-tap.git
+
+    # 1. Stop early: a version like 0.2.0, on main, nothing uncommitted, not on PyPI yet, a token to upload with.
+    [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must look like 0.2.0, got '$v'." >&2; exit 1; }
+    [[ "$(git branch --show-current)" == main ]] || { echo "Release from main." >&2; exit 1; }
+    [[ -z "$(git status --porcelain)" ]] || { echo "Commit or stash your changes first (git status)." >&2; exit 1; }
+    if [[ "$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/change-review/$v/json")" == 200 ]]; then
+        echo "change-review $v is already on PyPI: pick the next version." >&2; exit 1
+    fi
+    if [[ -z "${UV_PUBLISH_TOKEN:-}" && -f .env ]]; then set -a; . ./.env; set +a; fi
+    [[ -n "${UV_PUBLISH_TOKEN:-}" ]] || { echo "No UV_PUBLISH_TOKEN: put it in .env (PyPI > Account settings > API tokens)." >&2; exit 1; }
+
+    # 2. Bump the version; if the gate or the build fails, put it back (nothing has left this computer yet).
+    sed -i.bak -E "s/^__version__ = \"[^\"]+\"/__version__ = \"$v\"/" "$init" && rm "$init.bak"
+    trap 'git checkout -- "$init"; echo "Stopped before the upload: version put back." >&2' ERR
+    just check
+    just build
+
+    # 3. Upload. From here on the version is public: no putting back.
+    trap - ERR
+    uv publish "dist/change_review-$v-py3-none-any.whl" "dist/change_review-$v.tar.gz"
+
+    # 4. The formula needs PyPI's URL of the sdist, which can take a minute to show up.
+    for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        just formula && break
+        [[ $try == 12 ]] && { echo "PyPI has not listed $v after 2 minutes: run \`just formula\`, then do step 5 by hand." >&2; exit 1; }
+        sleep 10
+    done
+
+    # 5. Commit, tag and push this repo (main only), then put the formula in the tap.
+    git add "$init" packaging/homebrew/change-review.rb
+    git commit -m "Release $v"
+    git tag "v$v"
+    git push origin main "v$v"
+    work=$(mktemp -d)
+    git clone --quiet "$tap" "$work/tap"
+    cp packaging/homebrew/change-review.rb "$work/tap/Formula/"
+    git -C "$work/tap" commit -qam "change-review $v"
+    git -C "$work/tap" push --quiet
+    rm -rf "$work"
+    echo "Released $v. Users: brew update && brew upgrade change-review (new: brew install tranphuocloc070699/tap/change-review)"
+
 # Make web/src/api/schema.d.ts from the server's API (FastAPI's OpenAPI -> openapi-typescript)
 gen-types:
     #!/usr/bin/env bash
