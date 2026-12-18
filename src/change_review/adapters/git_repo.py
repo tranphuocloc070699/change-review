@@ -51,11 +51,18 @@ class GitRepo:
         return done.stdout.strip()  # "pkg/"
 
     def commit_of(self, ref: str) -> str:
-        """The commit a ref points at: "feature" -> "9f2c1e...". Unknown -> RefNotFound."""
+        """The commit a ref points at: "feature" -> "9f2c1e...". Unknown -> RefNotFound; a repo with no commit yet
+        says so, since there is nothing to fetch."""
         done = _run(["rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"], self.project)
+        if done.returncode != 0 and not self._has_commit():
+            raise RefNotFound("This repo has no commit yet. Commit your files first (git add -A, then git commit).")
         if done.returncode != 0:
             raise RefNotFound(f"No branch or commit '{ref}' in this repo. Fetch it first, or check the name.")
         return done.stdout.strip()
+
+    def _has_commit(self) -> bool:
+        """False in a new repo: `git init` done, nothing committed, so HEAD points at no commit."""
+        return _run(["rev-parse", "--verify", "--quiet", "HEAD"], self.project).returncode == 0
 
     def parent_of(self, commit: str) -> str:
         """The commit before `commit`; a first commit has none, so it gets the empty tree (every file is new)."""

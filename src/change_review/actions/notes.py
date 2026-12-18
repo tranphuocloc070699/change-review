@@ -14,6 +14,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from change_review.actions.agent_pick import chat_in_use
 from change_review.actions.check import review_errors
 from change_review.actions.picks import Picks
 from change_review.actions.review_context import ReviewContext, agent_notes_path, explained, load_change
@@ -215,7 +216,7 @@ def _ask(
     """
     # step 1
     settings = load_settings(context.project)
-    agent = context.chat_agent.start(settings.chat.setup(), context.project, prompt, settings.chat.timeout)
+    agent = context.chat_agent.start(chat_in_use(settings.chat).setup(), context.project, prompt, settings.chat.timeout)
     started(agent)  # from now on, Stop kills it
     try:
         output = _collect(agent, on_line)

@@ -6,6 +6,7 @@ may edit files like any agent (the watcher shows the new diff); a commit or a br
 
 from collections.abc import Callable, Iterator
 
+from change_review.actions.agent_pick import chat_in_use
 from change_review.actions.review_context import Change, ReviewContext, load_change
 from change_review.actions.templates import read_template
 from change_review.adapters.chat_attachments import ChatAttachments
@@ -53,7 +54,8 @@ def ask_chat(
         message=message,
         attachments=files,
     )
-    chunks = context.chat_agent.start(settings.chat.setup(), context.project, prompt, settings.chat.timeout)
+    setup = chat_in_use(settings.chat).setup()
+    chunks = context.chat_agent.start(setup, context.project, prompt, settings.chat.timeout)
     # step 4
     asked = ChatTurn(role="user", text=message, attachments=files)
     return _answer(chunks, history, asked, publish)

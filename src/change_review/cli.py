@@ -148,7 +148,13 @@ def _init(args: argparse.Namespace) -> int:
 def _off(args: argparse.Namespace) -> int:
     """`change-review off [--all]`. `--all` asks first, and a "no" changes nothing at all."""
     if args.all and not args.yes:
-        answer = input("Delete change-review.toml and .change-review/? Your chats, answers and photos go too. [y/N] ")
+        try:
+            answer = input(
+                "Delete change-review.toml and .change-review/? Your chats, answers and photos go too. [y/N] "
+            )
+        except EOFError:  # no one to answer: a script, a pipe
+            print("\nchange-review: No answer, so nothing changed. Add --yes to skip the question.", file=sys.stderr)
+            return 1
         if answer.strip().lower() not in ("y", "yes"):
             print("Nothing changed.")
             return 1

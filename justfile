@@ -57,6 +57,10 @@ build: web-build
     unzip -l dist/*.whl
     @unzip -l dist/*.whl | grep -q "change_review/web_dist/index.html" || (echo "The wheel has no page (web_dist/index.html)." >&2 && exit 1)
 
+# Write packaging/homebrew/change-review.rb for the version in dist/ (after `just build` and the PyPI upload)
+formula:
+    uv run python packaging/homebrew/make_formula.py
+
 # Make web/src/api/schema.d.ts from the server's API (FastAPI's OpenAPI -> openapi-typescript)
 gen-types:
     #!/usr/bin/env bash

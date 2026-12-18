@@ -4,11 +4,9 @@ M34: the agents of `core/agents.py`, each marked found or not on this computer (
 environment), so the menu can offer the ones that will work.
 """
 
-import os
-import shutil
-
 from pydantic import BaseModel
 
+from change_review.actions.agent_pick import agent_status, chat_in_use
 from change_review.actions.chat import prompt_text, shared_files
 from change_review.actions.review_context import ReviewContext
 from change_review.actions.templates import read_template
@@ -42,7 +40,7 @@ class ChatSettingsView(BaseModel):
 
 def get_chat_settings(context: ReviewContext) -> ChatSettingsView:
     settings = load_settings(context.project)
-    chat = settings.chat
+    chat = chat_in_use(settings.chat)
     return ChatSettingsView(
         agent=chat.agent,
         kind=chat.kind,
@@ -88,21 +86,6 @@ def _choice(agent: KnownAgent) -> AgentChoice:
         kind=agent.setup.kind,
         command=agent.setup.command,
         model=agent.setup.model,
-        found=_status(agent) == "ready",
-        status=_status(agent),
+        found=agent_status(agent) == "ready",
+        status=agent_status(agent),
     )
-
-
-def _status(agent: KnownAgent) -> str:
-    """Steps:
-    1. The first program not on PATH: the agent itself -> "not installed"; a helper (npx) -> "needs npx".
-    2. An API agent without its key in the environment -> "needs ANTHROPIC_API_KEY".
-    """
-    # step 1
-    for n, program in enumerate(agent.needs):
-        if shutil.which(program) is None:
-            return "not installed" if n == 0 else f"needs {program}"
-    # step 2
-    if agent.key is not None and os.environ.get(agent.key, "") == "":
-        return f"needs {agent.key}"
-    return "ready"

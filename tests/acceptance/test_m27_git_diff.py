@@ -221,6 +221,16 @@ def test_commit_unknown_ref(project: Path) -> None:
     assert "No branch or commit 'nope'" in done.stderr
 
 
+def test_repo_with_no_commit(tmp_path: Path) -> None:
+    git(tmp_path, "init", "--quiet")
+
+    done = run_cli(tmp_path, ["open", "--no-browser"])
+
+    assert done.returncode == 1
+    assert "no commit yet" in done.stderr
+    assert "Fetch" not in done.stderr
+
+
 # A27.9
 @pytest.mark.e2e
 def test_e2e_file_cards(page: Page, live_server: str) -> None:

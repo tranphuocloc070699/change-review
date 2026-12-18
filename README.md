@@ -1,12 +1,3 @@
-## USER DRAFT
-user-memory.md is the users draft file where users type their knowledge about the projects.
-user-glossary.md is the file where users check the vocabulary that confuses them.
-
-
-
-
-
-
 # change-review
 
 A local page to understand and test what changed in your project, built from `git diff`.
@@ -21,14 +12,23 @@ It also opens one commit (`change-review commit HEAD`) or a coworker's branch be
 
 ## Install
 
-You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
+Your project can be in any language: change-review only needs git. Install it once per computer, one of two ways.
+
+With [Homebrew](https://brew.sh/):
+
+```sh
+brew install tranphuocloc070699/tap/change-review
+change-review --version
+```
+
+Or with [uv](https://docs.astral.sh/uv/), which downloads a Python for it if you have none:
 
 ```sh
 uv tool install change-review
 change-review --version
 ```
 
-To try it without installing:
+To try it without installing (the first run downloads its packages, so it takes a minute):
 
 ```sh
 uvx change-review open
@@ -47,8 +47,16 @@ Run these in your project folder.
    ```
 
    It writes `change-review.toml` (every setting, commented out), makes `docs/project-files/changes/` for the review
-   files, adds its rules to `AGENTS.md`, writes a Claude Code skill, and adds `.change-review/` to `.gitignore`. It is
+   files, adds its rules to `AGENTS.md` and `CHANGE_REVIEW.md`, makes `CLAUDE.md` and `GEMINI.md` import `AGENTS.md`,
+   writes a Claude Code skill in `.claude/skills/change-review/`, and adds `.change-review/` to `.gitignore`. It is
    safe to run again.
+
+   Commit these files, so your first review shows only your agent's change:
+
+   ```sh
+   git add change-review.toml AGENTS.md CHANGE_REVIEW.md CLAUDE.md GEMINI.md .claude/skills .gitignore
+   git commit -m "Set up change-review"
+   ```
 
 2. Ask your agent for a change. It edits your files, and following the rules in `AGENTS.md` it writes a review file
    such as `docs/project-files/changes/004-maven-tests.review.json`.
@@ -72,6 +80,7 @@ Run these in your project folder.
 | `change-review commit HEAD` | Serves the page of one commit, compared with its parent. |
 | `change-review branch origin/feature-x` | Serves the page of a branch since it left `HEAD` (`--base` to change that), after a `git fetch`. |
 | `change-review check 004` | Checks a review file before the agent says the change is ready. Exit code 1 if it finds an error. |
+| `change-review notes` | Asks the chat agent to write the notes of a change that has no review file. |
 | `change-review schema` | Prints the JSON Schema of a review.json. |
 | `change-review off` | Removes the rules `init` added; `--all` also deletes the settings and `.change-review/`. |
 
@@ -117,6 +126,7 @@ newer.
 just setup   # Python and web dependencies, Chromium for the browser tests
 just check   # lint, web lint, web tests, web build, types check, all tests
 just build   # the wheel and the sdist in dist/, with a list of what is in them
+just formula # after the PyPI upload: packaging/homebrew/change-review.rb, to copy into the homebrew-tap repo
 just dev     # the server on a git copy of the sample project with change 004; open the link it prints
 ```
 

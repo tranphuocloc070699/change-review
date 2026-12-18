@@ -85,6 +85,26 @@ def test_off_all_asks_first(tmp_path: Path) -> None:
     assert (tmp_path / "AGENTS.md").is_file()  # a "no" changes nothing at all
 
 
+# Found 2026-12-18: with no one to answer, `--all` crashed with an EOFError traceback.
+def test_off_all_no_answer_changes_nothing(tmp_path: Path) -> None:
+    init(tmp_path)
+
+    result = subprocess.run(
+        [sys.executable, "-m", "change_review", "off", "--all"],
+        cwd=tmp_path,
+        input="",  # the input ends before an answer
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+
+    assert result.returncode == 1
+    assert "Traceback" not in result.stderr
+    assert "No answer, so nothing changed. Add --yes" in result.stderr
+    assert (tmp_path / "change-review.toml").is_file()
+    assert (tmp_path / "AGENTS.md").is_file()
+
+
 # A24.5
 def test_off_twice(tmp_path: Path) -> None:
     init(tmp_path)
