@@ -28,5 +28,6 @@
 
 /* The file's diff (M25): it rises in when the fold opens; the rows fade in when they load. */
 .code {
+  content-visibility: auto; /* off the screen: not laid out, not painted; Cmd+F still finds its text */
   animation: var(--reveal);
 }

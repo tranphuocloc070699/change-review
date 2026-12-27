@@ -3,6 +3,9 @@
 `kind = "command"` is here: it runs a plain command (`agy -p "<prompt>"`) and gives its output in pieces as they come,
 not a line at a time, so an agent that prints half a line is seen at once (M34). `acp` and `api` are in their own
 files. `stop()` (M29) ends any of them from another thread, at once.
+
+Those two load the AI providers' own packages, which takes seconds, so they are imported at the first message that
+needs them (M40): `check` and `open` start without them.
 """
 
 import codecs
@@ -11,9 +14,7 @@ import subprocess
 import threading
 from pathlib import Path
 
-from change_review.adapters.acp_agent import AcpChatAgent
 from change_review.adapters.agent_queue import QueuedOutput
-from change_review.adapters.api_agent import ApiChatAgent
 from change_review.core.agents import AgentSetup
 from change_review.core.errors import ActionRefused
 
@@ -26,14 +27,16 @@ class AnyChatAgent:
 
     def __init__(self) -> None:
         self.command = SubprocessChatAgent()
-        self.acp = AcpChatAgent()
-        self.api = ApiChatAgent()
 
     def start(self, setup: AgentSetup, folder: Path, prompt: str, timeout: int) -> QueuedOutput:
         if setup.kind == "acp":
-            return self.acp.start(setup, folder, prompt, timeout)
+            from change_review.adapters.acp_agent import AcpChatAgent
+
+            return AcpChatAgent().start(setup, folder, prompt, timeout)
         if setup.kind == "api":
-            return self.api.start(setup, folder, prompt, timeout)
+            from change_review.adapters.api_agent import ApiChatAgent
+
+            return ApiChatAgent().start(setup, folder, prompt, timeout)
         return self.command.start(setup, folder, prompt, timeout)
 
 

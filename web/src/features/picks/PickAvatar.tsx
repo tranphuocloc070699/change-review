@@ -5,7 +5,7 @@ import { GitCommitHorizontal } from "lucide-react";
 import styles from "./PickAvatar.module.css";
 
 type Props = {
-  id: string; // "005", "new", "all"
+  id: string; // "005", "new", "all"; "005-later" when a branch has two 005s (M40): the box shows "005"
   decorative?: boolean;
 };
 
@@ -25,7 +25,7 @@ export function PickAvatar({ id, decorative = false }: Props) {
       {kind === "all" && (
         <GitCommitHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />
       )}
-      {kind === "photo" && id}
+      {kind === "photo" && id.split("-")[0]}
     </span>
   );
 }

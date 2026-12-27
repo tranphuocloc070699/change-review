@@ -9,8 +9,11 @@
 
 The page draws them as a rail, top to bottom (M32); each choice also gives its title, a line under it and its range.
 
-`commit` and `branch` have one choice, "all". The server keeps one `Picks`; every request asks it for the context of
-the choice in use (`current`), so a photo taken or dropped meanwhile shows on the next request.
+`commit` and `branch` have one choice, "all"; or, when they hold two or more review files, one choice per review
+(M40): "009", "008", ... Each shows the whole diff, with its own title, notes, questions and diagram.
+
+The server keeps one `Picks`; every request asks it for the context of the choice in use (`current`), so a photo taken
+or dropped meanwhile shows on the next request.
 """
 
 import threading
@@ -24,7 +27,7 @@ from change_review.actions.review_context import ReviewContext
 from change_review.adapters.git_repo import NOW_INDEX, Photo
 from change_review.adapters.review_store import load_review_text
 from change_review.core.errors import AppError, PickNotFound
-from change_review.core.source import DiffSource, review_file_of
+from change_review.core.source import REVIEW_SUFFIX, DiffSource, review_file_of, review_files_of
 
 PHOTO_WORKTREE = ".change-review/worktrees/photo"  # one worktree for every photo; a pick moves it
 
@@ -51,6 +54,7 @@ class _Choice:
     range: str  # "004 → 005"
     source: DiffSource
     photo: str | None  # the photo's commit, checked out to read its files; None = read the folder
+    review_file: str | None = None  # "docs/project-files/changes/008-chat.review.json": this choice's review (M40)
 
 
 class Picks:
@@ -60,6 +64,7 @@ class Picks:
         self.start = start  # what `open`, `commit` or `branch` made: the "all" choice
         self._lock = threading.Lock()
         self._titles: dict[tuple[str, str], str | None] = {}  # (base, photo) -> its review's title; photos never change
+        self._reviews: list[_Choice] | None = None  # a commit's or a branch's reviews, once asked (M40)
         self._shown = start
         self._picked = self._default(self._choices())  # the newest photo when the server starts, else "all"
 
@@ -87,7 +92,7 @@ class Picks:
 
     def _choices(self) -> list[_Choice]:
         """Steps:
-        1. `commit` and `branch`, or no photo yet: one choice, the start source.
+        1. `commit` and `branch`: one choice per review file, or just the start source. No photo yet: the start source.
         2. One choice per photo, each against the one before it (the first one against HEAD, its parent).
         3. "Not checked yet" when the folder is not the newest photo any more; "all" last.
         """
@@ -95,7 +100,7 @@ class Picks:
         start = self.start.source
         everything = _everything(start)
         if start.kind != "work":
-            return [everything]
+            return self._review_choices() or [everything]
         git = self.start.git
         photos = live_photos(git)
         if not photos:
@@ -125,6 +130,41 @@ class Picks:
             )
             found.insert(0, unchecked)
         return [*found, everything]
+
+    def _review_choices(self) -> list[_Choice]:
+        """One choice per review file of a commit or a branch, newest first (M40); [] when it has fewer than two. The
+        two sides are commits, so git is asked once."""
+        if self._reviews is not None:
+            return self._reviews
+        source = self.start.source
+        changed = self.start.git.changed_files(source.base, source.head)
+        paths = review_files_of(changed, self.start.settings.notes_dir)
+        found: list[_Choice] = []
+        if len(paths) >= 2:
+            taken: set[str] = set()
+            for place, path in enumerate(paths, start=1):
+                choice = self._review_choice(path, f"review {place} of {len(paths)}")
+                if choice.id in taken:  # two coworkers both wrote an 005: the second goes by its file's name
+                    choice = replace(choice, id=path.rsplit("/", 1)[-1].removesuffix(REVIEW_SUFFIX))
+                taken.add(choice.id)
+                found.append(choice)
+        self._reviews = found
+        return found
+
+    def _review_choice(self, path: str, place: str) -> _Choice:
+        number = path.rsplit("/", 1)[-1].split("-", 1)[0]  # "008"
+        file = self.start.after_path(path)
+        title = _title_of(file.read_bytes()) if file.is_file() else None
+        return _Choice(
+            id=number,
+            label=number if title is None else f"{number} · {title}",  # "008 · Chat with any AI"
+            title=title or f"Review {number}",
+            line=None,
+            range=place,  # "review 2 of 9"
+            source=self.start.source,
+            photo=None,
+            review_file=path,
+        )
 
     def _photo_choice(self, photo: Photo, base: str, before: str) -> _Choice:
         title = self._title(base, photo)
@@ -157,13 +197,13 @@ class Picks:
             self._picked = self._default(choices)
             choice = _find(choices, self._picked)
         assert choice is not None  # the default is always one of the choices
-        if self._shown.source == choice.source:
+        if self._shown.source == choice.source and self._shown.review_file == choice.review_file:
             return self._shown
         after = self.start.after
         if choice.photo is not None:
             after = self._check_out(choice.photo)
-        key = "all" if choice.id == "all" else "new" if choice.id == "new" else f"photo-{choice.id}"
-        self._shown = replace(self.start, source=choice.source, after=after, choice=key)
+        key = choice.id if choice.photo is None else f"photo-{choice.id}"  # "all", "new", "009", "photo-005"
+        self._shown = replace(self.start, source=choice.source, after=after, choice=key, review_file=choice.review_file)
         return self._shown
 
     def _check_out(self, commit: str) -> Path:
@@ -176,8 +216,8 @@ class Picks:
 
     def _default(self, choices: list[_Choice]) -> str:
         for choice in choices:
-            if choice.photo is not None:
-                return choice.id  # the newest photo: the choices are newest first
+            if choice.photo is not None or choice.review_file is not None:
+                return choice.id  # the newest photo or review: the choices are newest first
         return "all"
 
 

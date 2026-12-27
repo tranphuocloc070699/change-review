@@ -1,5 +1,6 @@
 // One changed file of the change (M27): its path, what the change does to it (new / changed / deleted), "+3 −1", and
 // the "Show code" fold with its diff and line-note dots (M25: the file view's answer, same cache, same rows).
+// M40: the browser skips the code of cards off the screen (content-visibility), so 100 open files stay quick.
 import { useState } from "react";
 import type { FileCard as FileCardView } from "../../api/client";
 import { useFile } from "../../api/queries";
@@ -14,6 +15,14 @@ type Props = {
   file: FileCardView; // {path: "src/app/maven.py", kind: "changed", added: 3, removed: 1}
   index: number; // 0 for the first card: staggers its rise
 };
+
+const ROW_PX = 19.4; // a code row: 12.5px × 1.55 (DiffLines.module.css)
+const BOX_PX = 18; // the code box's padding and border
+
+/** 100 rows -> 1958: about how high a file's code is, without drawing it. */
+function codeHeight(rows: number): number {
+  return Math.round(rows * ROW_PX + BOX_PX);
+}
 
 export function FileCard({ file, index }: Props) {
   // Cards open with their code shown: reading the code is the point of the page.
@@ -37,7 +46,14 @@ export function FileCard({ file, index }: Props) {
       />
       {open && (
         // data-reveal: the code rises in each time the fold opens (motion.css --reveal); tests find it by this.
-        <div className={styles.code} data-reveal>
+        // The height is a guess for code not drawn yet, so the scrollbar barely moves when it is.
+        <div
+          className={styles.code}
+          style={{
+            containIntrinsicBlockSize: `auto ${codeHeight(lines.data?.lines.length ?? 0)}px`,
+          }}
+          data-reveal
+        >
           {lines.isError && (
             <div role="alert" className={styles.error}>
               {lines.error.message}

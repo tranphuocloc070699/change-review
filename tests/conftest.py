@@ -13,11 +13,12 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 from change_review.actions import test_setups
-from change_review.actions.sources import open_work
+from change_review.actions.review_context import ReviewContext
+from change_review.actions.sources import open_commit, open_work
 from change_review.api.app import create_app
 from change_review.api.deps import AppDeps
 from change_review.api.routes.page import WEB_DIST
-from helpers import TOKEN, commit_all, write_tree
+from helpers import NOTES, TOKEN, commit_all, review_json, write_tree
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -73,9 +74,20 @@ def client(project: Path) -> TestClient:
 
 @pytest.fixture
 def live_server(project: Path) -> Iterator[str]:
-    """A real server on the sample project, for the browser tests. Yields the link with the token, like the CLI prints.
+    """A real server on the sample project, for the browser tests. Yields the link with its token."""
+    yield from _serve(open_work(project).context)
 
-    Steps:
+
+@pytest.fixture
+def commit_server(project: Path) -> Iterator[str]:
+    """Like `live_server`, on one commit that holds two reviews: 004 and 005 "Add later" (M40)."""
+    (project / NOTES / "005-later.review.json").write_text(review_json(change="005", title="Add later"))
+    commit_all(project, "Two changes")
+    yield from _serve(open_commit(project, "HEAD").context)
+
+
+def _serve(context: ReviewContext) -> Iterator[str]:
+    """Steps:
     1. The browser needs the built page: stop with a clear message if it is missing.
     2. Listen on a free port of 127.0.0.1 and start uvicorn in a thread (its own event loop, so the watcher runs).
     3. Wait until it serves, yield the link, then stop it.
@@ -84,7 +96,6 @@ def live_server(project: Path) -> Iterator[str]:
     if not (WEB_DIST / "index.html").is_file():
         pytest.fail("The page is not built: run `just web-build` first.")
     # step 2
-    context = open_work(project).context
     app = create_app(AppDeps(context=context, token=TOKEN))
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.bind(("127.0.0.1", 0))  # port 0: the OS picks a free one

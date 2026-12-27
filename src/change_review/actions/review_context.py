@@ -35,7 +35,8 @@ class ReviewContext:
     runs: TestRuns = field(default_factory=TestRuns)  # one run at a time (M6), and the last result
     chat_agent: ChatAgent = field(default_factory=AnyChatAgent)  # a test may pass a fake (M8)
     terminal: Terminal = field(default_factory=PtyTerminal)  # `/terminal` (M13)
-    choice: str = "all"  # which choice of the picker this is (M28): "all", "new", "photo-005"
+    choice: str = "all"  # which choice of the picker this is (M28): "all", "new", "photo-005", "009" (M40)
+    review_file: str | None = None  # the review picked in a commit with several (M40); None: the highest number
 
     def state_key(self, change: str | None) -> str:
         """The name a change's own state is kept under (answers, chat): "work-005"; "branch-origin-x-000" (M21)."""
@@ -68,7 +69,7 @@ def load_change(context: ReviewContext) -> Change:
 
     Steps:
     1. The changed files from base to the after side.
-    2. Split them: the review file (highest number) and the files the page shows.
+    2. Split them: the review file (the picked one, or the highest number) and the files the page shows.
     3. Load the review from the after side; a broken one stops here (BadReview -> 422), so the agent sees why.
     4. No review file in the diff: the notes the agent wrote on demand for this choice, if any (M29); their `for`
        says whether they explain this diff or an older one.
@@ -78,7 +79,7 @@ def load_change(context: ReviewContext) -> Change:
     changed = context.git.changed_files(source.base, source.head)
     # step 2
     notes_dir = context.settings.notes_dir
-    review_file = review_file_of(changed, notes_dir)
+    review_file = context.review_file or review_file_of(changed, notes_dir)
     files = shown_files(changed, notes_dir)
     # step 3
     if review_file is not None:

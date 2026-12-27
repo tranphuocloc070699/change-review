@@ -77,7 +77,7 @@ Run these in your project folder.
 | `change-review init` | Sets the folder up (step 1 above). |
 | `change-review open` | Serves the page of your uncommitted changes until Ctrl+C. |
 | `change-review open --base main` | The same, compared with `main` instead of `HEAD`. |
-| `change-review commit HEAD` | Serves the page of one commit, compared with its parent. |
+| `change-review commit HEAD` | Serves the page of one commit, compared with its parent. Several reviews in it: pick one under the title. |
 | `change-review branch origin/feature-x` | Serves the page of a branch since it left `HEAD` (`--base` to change that), after a `git fetch`. |
 | `change-review check 004` | Checks a review file before the agent says the change is ready. Exit code 1 if it finds an error. |
 | `change-review notes` | Asks the chat agent to write the notes of a change that has no review file. |

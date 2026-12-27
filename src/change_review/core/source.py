@@ -45,6 +45,13 @@ def review_file_of(changed: list[ChangedFile], notes_dir: str) -> str | None:
     "docs/project-files/changes/005-parser.review.json", or None when the change has none (an agent that wrote no
     notes, a coworker's plain commit).
     """
+    found = review_files_of(changed, notes_dir)
+    return found[0] if found else None
+
+
+def review_files_of(changed: list[ChangedFile], notes_dir: str) -> list[str]:
+    """Every review file the diff adds or changes, the highest number first (M40): a commit can hold several changes,
+    ["docs/project-files/changes/005-parser.review.json", "docs/project-files/changes/004-tests.review.json"]."""
     found: list[str] = []
     for file in changed:
         name = file.path.rsplit("/", 1)[-1]  # "005-parser.review.json"
@@ -52,9 +59,7 @@ def review_file_of(changed: list[ChangedFile], notes_dir: str) -> str | None:
             continue
         if _in_folder(file.path, notes_dir) and name.split("-", 1)[0].isdigit():
             found.append(file.path)
-    if not found:
-        return None
-    return max(found, key=_number_of)
+    return sorted(found, key=_number_of, reverse=True)
 
 
 def slug(ref: str) -> str:
