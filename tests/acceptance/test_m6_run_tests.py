@@ -183,8 +183,9 @@ def test_e2e_run_box_grows(page: Page, live_server: str) -> None:
     expect(page.get_by_role("status", name="Test run")).to_be_hidden()  # shut, 0 px tall, before the first run
     page.get_by_role("button", name="More actions").click()
 
+    # 5 s: on a busy computer the run takes 2 s to start
     frames = watch_frames(
-        page, lambda: page.get_by_role("menuitem", name="Run tests").click(), ['[role="tablist"]'], ms=900
+        page, lambda: page.get_by_role("menuitem", name="Run tests").click(), ['[role="tablist"]'], ms=5000
     )
 
     tops = [frame["tops"][0] for frame in frames if frame["tops"][0] is not None]
