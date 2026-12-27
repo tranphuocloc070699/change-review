@@ -1,5 +1,6 @@
 // The whole page: load the review, keep it live, and show it between the files panel and the chat. Features meet only
-// here (CONVENTIONS): the file picked in the panel opens in the review, and a question's lines open in the Diagram tab.
+// here (CONVENTIONS): the file picked in the panel opens in the review, and a question's or a flow box's lines open
+// beside it (M38).
 // M30: `[` `]` `\` and the header button hide the side panels, so the code gets their width.
 // M36: the run panel's Install hands its command to the chat column's terminal; when it ends well, the tests run again.
 import { useQueryClient } from "@tanstack/react-query";
@@ -29,9 +30,12 @@ import { PanelSlot } from "./ui/PanelSlot";
 import { PanelsButton } from "./ui/PanelsButton";
 import styles from "./App.module.css";
 
-// The Diagram tab's code loads the first time the tab opens (M18); it was for React Flow, now drawn as SVG.
+// The Diagram and Questions tabs' code loads the first time each tab opens (M18, M38): React Flow is big.
 const DiagramTab = lazy(async () => ({
   default: (await import("./features/diagram/DiagramTab")).DiagramTab,
+}));
+const QuestionsTab = lazy(async () => ({
+  default: (await import("./features/questions/QuestionsTab")).QuestionsTab,
 }));
 
 export function App() {
@@ -165,9 +169,20 @@ export function App() {
           }
           diagram={
             <Suspense
-              fallback={<p className={styles.note}>Loading the map…</p>}
+              fallback={<p className={styles.note}>Loading the flow…</p>}
             >
               <DiagramTab
+                codeView={(path, lines) => (
+                  <FileView key={path} path={path} marked={lines} />
+                )}
+              />
+            </Suspense>
+          }
+          questions={
+            <Suspense
+              fallback={<p className={styles.note}>Loading the questions…</p>}
+            >
+              <QuestionsTab
                 codeView={(path, lines) => (
                   <FileView key={path} path={path} marked={lines} />
                 )}

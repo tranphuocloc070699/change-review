@@ -1,94 +1,74 @@
-// The Diagram tab (M18): the map of the change's files on the left, the questions on the right: one feature's part at
-// a time when the review file names features (M31), else the picked file's questions.
-// A question's "Show the code" swaps the map for the code, its lines marked, so you read it beside the question: the
-// columns slide to their new widths and the code fades in. "Back to question 2" shuts the code and puts you back on
-// that question, your picks still there (M31). The questions scroll on their own; the map or code stays still.
-// Loaded with React.lazy (App.tsx), so the first page load doesn't pay for this tab.
+// The Diagram tab (M38; the file map of M18 is gone): how the change runs, one flow per feature, as the agent drew it.
+// Left: the flow; right: the picked box's card. With two flows or more, a button per feature picks one.
+// A box's "Show the code" swaps the flow for the code, its lines marked; "Back to flow" puts the flow back with the
+// same box picked. Loaded with React.lazy (App.tsx), so the first page load doesn't pay for React Flow.
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import type { QuestionView } from "../../api/client";
-import { useFileMap, useQuestions } from "../../api/queries";
+import { useFlows } from "../../api/queries";
 import { Button } from "../../ui/Button";
+import { BoxCard } from "./BoxCard";
 import styles from "./DiagramTab.module.css";
-import { FileMap } from "./FileMap";
-import { QuestionCard } from "./QuestionCard";
-import { QuestionParts } from "./QuestionParts";
-import { partOfFile, partsOf } from "./parts";
+import { FlowChart } from "./FlowChart";
 
-// {n: 2, path: "src/app/maven.py", lines: [7, 8]}: the code question 2 opened
-type Lines = { n: number; path: string; lines: [number, number] };
+// {path: "src/app/maven.py", lines: [7, 8]}: the code a box opened
+type Lines = { path: string; lines: [number, number] };
 
 type Props = {
   codeView: (path: string, lines: [number, number]) => ReactNode; // the file view, made in App.tsx
 };
 
 export function DiagramTab({ codeView }: Props) {
-  const map = useFileMap();
-  const questions = useQuestions();
-  const [choice, setChoice] = useState<string | null>(null);
-  const [code, setCode] = useState<Lines | null>(null); // null: the map shows
-  const [part, setPart] = useState(0); // the part shown (M31), from 0
+  const flows = useFlows();
+  const [shown, setShown] = useState(0); // the flow shown, from 0
+  const [picked, setPicked] = useState(1); // the picked box's place in it, from 1
+  const [code, setCode] = useState<Lines | null>(null); // null: the flow shows
 
-  if (map.isError || questions.isError) {
+  if (flows.isError) {
     return (
       <div role="alert" className={styles.empty}>
-        {(map.error ?? questions.error)?.message}
+        {flows.error.message}
       </div>
     );
   }
-  if (map.data === undefined || questions.data === undefined) {
-    return <p className={styles.empty}>Loading the map…</p>;
+  if (flows.data === undefined) {
+    return <p className={styles.empty}>Loading the flow…</p>;
   }
-  const paths = map.data.files.map((file) => file.path);
-  // Picked at first: the file with the most questions (a tie: the first in map order).
-  const picked =
-    choice !== null && paths.includes(choice)
-      ? choice
-      : mostAsked(paths, questions.data);
-  const own = questions.data.filter((question) => question.file === picked);
-  const parts = partsOf(questions.data); // null: no features, the questions go by file
-  const shownPart = parts === null ? 0 : Math.min(part, parts.length - 1);
-
-  // A file picked on the map: with parts, go to the first part that asks about it.
-  function pickFile(path: string): void {
-    setChoice(path);
-    const found = parts === null ? -1 : partOfFile(parts, path);
-    if (found >= 0) {
-      setPart(found);
-    }
+  if (flows.data.length === 0) {
+    return <p className={styles.empty}>No flow for this change.</p>;
   }
+  const index = Math.min(shown, flows.data.length - 1);
+  const flow = flows.data[index];
+  if (flow === undefined) {
+    return null;
+  }
+  const box = Math.min(picked, flow.boxes.length); // the agent may have rewritten the flow with fewer boxes
 
-  // Shut the code and land on the question that opened it: focused and scrolled into view (one column: below the code).
-  function backToQuestion(n: number): void {
+  function pickFlow(next: number): void {
+    setShown(next);
+    setPicked(1);
     setCode(null);
-    requestAnimationFrame(() => {
-      const card = document.getElementById(`question-${n}`);
-      card?.focus({ preventScroll: true });
-      card?.scrollIntoView({ block: "nearest" });
-    });
-  }
-
-  function card(question: QuestionView): ReactNode {
-    return (
-      <QuestionCard
-        key={`${question.n}-${question.question}`}
-        question={question}
-        onOpenLines={(path, lines) => setCode({ n: question.n, path, lines })}
-      />
-    );
   }
 
   return (
     <div className={styles.frame}>
+      {flows.data.length > 1 && (
+        <div role="group" aria-label="Features" className={styles.features}>
+          {flows.data.map((one, place) => (
+            <Button
+              key={`${place}-${one.feature ?? ""}`}
+              look={place === index ? "ink" : "ghost"}
+              aria-pressed={place === index}
+              onClick={() => pickFlow(place)}
+            >
+              {one.feature ?? `Flow ${place + 1}`}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className={styles.tab} data-code={code !== null}>
         {code === null ? (
-          <div key="map" className={styles.swap}>
-            <FileMap
-              map={map.data}
-              questions={questions.data}
-              picked={picked}
-              onPick={pickFile}
-            />
+          <div key="flow" className={styles.swap}>
+            <FlowChart flow={flow} picked={box} onPick={setPicked} />
           </div>
         ) : (
           <div key="code" className={`${styles.swap} ${styles.code}`}>
@@ -100,52 +80,19 @@ export function DiagramTab({ codeView }: Props) {
                 }
                 onClick={() => setCode(null)}
               >
-                Back to map
-              </Button>
-              <Button look="ghost" onClick={() => backToQuestion(code.n)}>
-                Back to question {code.n}
+                Back to flow
               </Button>
             </div>
             {codeView(code.path, code.lines)}
           </div>
         )}
-        <section aria-label="Questions" className={styles.questions}>
-          {questions.data.length === 0 ? (
-            <p className={styles.none}>No questions for this change.</p>
-          ) : parts !== null ? (
-            <QuestionParts
-              parts={parts}
-              index={shownPart}
-              onIndex={setPart}
-              card={card}
-            />
-          ) : (
-            <>
-              {picked !== null && <h3 className={styles.path}>{picked}</h3>}
-              {own.length === 0 && (
-                <p className={styles.none}>No questions for this file.</p>
-              )}
-              {own.map(card)}
-            </>
-          )}
-        </section>
+        <BoxCard
+          flow={flow}
+          n={box}
+          onPick={setPicked}
+          onShowCode={(path, lines) => setCode({ path, lines })}
+        />
       </div>
     </div>
   );
-}
-
-function mostAsked(
-  paths: string[],
-  questions: { file: string }[],
-): string | null {
-  let best: string | null = paths[0] ?? null;
-  let bestCount = 0;
-  for (const path of paths) {
-    const count = questions.filter((question) => question.file === path).length;
-    if (count > bestCount) {
-      best = path;
-      bestCount = count;
-    }
-  }
-  return best;
 }

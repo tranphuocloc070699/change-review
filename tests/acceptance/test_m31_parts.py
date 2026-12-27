@@ -143,7 +143,7 @@ def test_e2e_parts_and_takeaways(page: Page, live_server: str, project: Path) ->
     data = _with_parts(project)
     _write(project, data)
     page.goto(live_server)
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     questions = page.get_by_role("region", name="Questions")
     expect(questions.get_by_role("heading", name=f"Part 1 of 2 · {FIND}")).to_be_visible()
     expect(questions.get_by_text("0 of 5 answered")).to_be_visible()
@@ -193,7 +193,7 @@ def _answer(card, picks: list[int] | None) -> None:
 @e2e
 def test_e2e_show_code_and_back(page: Page, live_server: str) -> None:
     page.goto(live_server)
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     second = page.get_by_role("article", name="Question 2")
     second.get_by_role("radio").nth(1).check()
 

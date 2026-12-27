@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OTHER, partOfFile, partsOf } from "./parts";
+import { OTHER, partsOf } from "./parts";
 
 function q(n: number, feature: string | null, file = "src/a.py") {
   return { n, feature, file };
@@ -25,12 +25,3 @@ describe("partsOf", () => {
   });
 });
 
-describe("partOfFile", () => {
-  it("finds the first part that asks about a file", () => {
-    const parts =
-      partsOf([q(1, "A", "a.py"), q(2, "B", "b.py"), q(3, "C", "b.py")]) ?? [];
-
-    expect(partOfFile(parts, "b.py")).toBe(1);
-    expect(partOfFile(parts, "c.py")).toBe(-1);
-  });
-});

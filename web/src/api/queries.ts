@@ -21,7 +21,7 @@ import {
   type ChatSettings,
   type ChatSettingsBody,
   type ChatTurn,
-  type FileMap,
+  type Flow,
   type FilesView,
   type FileView,
   type NotesJob,
@@ -35,7 +35,7 @@ export const reviewKey = ["review"] as const;
 export const chatKey = ["chat"] as const;
 export const chatSettingsKey = ["chat-settings"] as const;
 export const filesKey = ["files"] as const; // the list, and (with the path) one file: ["files", "src/app/maven.py"]
-export const mapKey = ["map"] as const; // the Diagram tab's boxes and arrows (M18)
+export const flowsKey = ["flows"] as const; // the Diagram tab's flow diagrams (M38)
 export const questionsKey = ["questions"] as const; // the Diagram tab's questions, with your last answers (M18)
 export const changesKey = ["changes"] as const; // the last 10 files changed outside the page (M26)
 export const notesKey = ["notes"] as const; // the agent writing notes on demand (M29)
@@ -234,13 +234,13 @@ async function fetchFile(path: string): Promise<FileView> {
   return data;
 }
 
-// GET /api/map: the files of the change and which imports which (M18).
-export function useFileMap() {
-  return useQuery({ queryKey: mapKey, queryFn: fetchFileMap });
+// GET /api/flows: how the change runs, one flow per feature, as the agent drew it (M38).
+export function useFlows() {
+  return useQuery({ queryKey: flowsKey, queryFn: fetchFlows });
 }
 
-async function fetchFileMap(): Promise<FileMap> {
-  const { data, error, response } = await api.GET("/api/map");
+async function fetchFlows(): Promise<Flow[]> {
+  const { data, error, response } = await api.GET("/api/flows");
   if (data === undefined) {
     throw toApiError(error, response);
   }

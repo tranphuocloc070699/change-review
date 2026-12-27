@@ -4,13 +4,15 @@ Errors (exit 1) are things the page can't show: a broken file, a question or a l
 doesn't exist, a question that can't be answered by picking or ordering, a part with more than 8 questions (M31).
 Warnings (exit 0): a note on a file git doesn't see as changed (the page won't show it), no questions at all, and the
 M31 hints: a part whose first question is not the goal one, a changed file with logic and no question, 4 features or
-more, a question with no feature next to ones with a feature. A check with no error takes a photo of the
+more, a question with no feature next to ones with a feature. The flow diagrams (M38) are checked in
+`check_flows.py`. A check with no error takes a photo of the
 folder (M28). `review_errors` is also what the agent's on-demand notes must pass (M29).
 """
 
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from change_review.actions.check_flows import flow_errors, flow_warnings
 from change_review.actions.photos import take_photo
 from change_review.adapters.git_repo import GitRepo
 from change_review.adapters.review_store import find_review, load_review, newest_review
@@ -72,6 +74,7 @@ def check_change(project: Path, number: str | None) -> CheckResult:
         result.warnings.append("no questions: the Diagram tab will have none")
     result.warnings.extend(_part_warnings(review))
     result.warnings.extend(_files_without_questions(project, review))
+    result.warnings.extend(flow_warnings(review))
     if result.errors:
         return result
     # step 5
@@ -88,7 +91,11 @@ def review_errors(review: Review, folder: Path) -> list[str]:
     """What the page can't show in `review`, with the files read from `folder` (the project, or a worktree): steps 2
     and 3 of `check_change`. [] when it is fine."""
     line_counts = _line_counts(folder, review)
-    return [*_question_errors(review, line_counts), *_line_note_errors(review, line_counts)]
+    return [
+        *_question_errors(review, line_counts),
+        *_line_note_errors(review, line_counts),
+        *flow_errors(review, folder),
+    ]
 
 
 def _line_counts(folder: Path, review: Review) -> dict[str, int | None]:

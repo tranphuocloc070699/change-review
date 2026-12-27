@@ -1,5 +1,182 @@
 {
   "$defs": {
+    "Flow": {
+      "additionalProperties": true,
+      "description": "How one feature runs, top to bottom (M38): the agent that wrote the change draws it.",
+      "properties": {
+        "feature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feature"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After"
+        },
+        "boxes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FlowBox"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "arrows": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FlowArrow"
+          },
+          "title": "Arrows",
+          "type": "array"
+        }
+      },
+      "title": "Flow",
+      "type": "object"
+    },
+    "FlowArrow": {
+      "additionalProperties": true,
+      "description": "`from` leads to `to`. In JSON the first field is `from` (a Python keyword, so `from_` here).",
+      "properties": {
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "FlowArrow",
+      "type": "object"
+    },
+    "FlowBox": {
+      "additionalProperties": true,
+      "description": "One box of a flow diagram on the Diagram tab (M38). Boxes are numbered by their place, from 1.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "start",
+            "step",
+            "decision",
+            "end"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "lines": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lines"
+        },
+        "change": {
+          "default": "same",
+          "enum": [
+            "new",
+            "changed",
+            "same"
+          ],
+          "title": "Change",
+          "type": "string"
+        },
+        "purpose": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Purpose"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text",
+        "why"
+      ],
+      "title": "FlowBox",
+      "type": "object"
+    },
     "LineNote": {
       "additionalProperties": true,
       "description": "A note beside one line of code in the file view, \"Explain lines\" (M18).",
@@ -171,6 +348,14 @@
         "$ref": "#/$defs/LineNote"
       },
       "title": "Line Notes",
+      "type": "array"
+    },
+    "flows": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Flow"
+      },
+      "title": "Flows",
       "type": "array"
     }
   },

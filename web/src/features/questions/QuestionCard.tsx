@@ -1,4 +1,4 @@
-// One question of the Diagram tab (M18): the question, then choices to pick (radio buttons or checkboxes) or a
+// One question of the Questions tab (M18; on the Diagram tab until M38): the question, then choices to pick (radio buttons or checkboxes) or a
 // workflow's steps to put in order, then Check. Under the question, a link that opens the lines beside the questions.
 // Checking again replaces the last answer.
 // The verdict sits in the choices (round 7, ~/.agents/practices/ui.md "Quiz Answers"): after Check each picked choice

@@ -13,7 +13,7 @@ type Props = {
   parts: Part<QuestionView>[];
   index: number; // 0: the first part is shown
   onIndex: (index: number) => void;
-  card: (question: QuestionView) => ReactNode; // a QuestionCard, made in DiagramTab
+  card: (question: QuestionView) => ReactNode; // a QuestionCard, made in QuestionsTab
 };
 
 export function QuestionParts({ parts, index, onIndex, card }: Props) {

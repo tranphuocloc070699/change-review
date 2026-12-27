@@ -25,9 +25,9 @@ PAST_THE_WINDOW = """() => {
 def test_e2e_page_never_scrolls(page: Page, live_server: str) -> None:
     page.set_viewport_size({"width": 1920, "height": 1080})
     page.goto(live_server)
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     questions = page.get_by_role("region", name="Questions")
-    expect(questions.get_by_role("article")).to_have_count(4)
+    expect(questions.get_by_role("article")).to_have_count(6)
     page.evaluate("() => Promise.all(document.getAnimations().map((animation) => animation.finished))")
     box = questions.bounding_box()
     assert box is not None

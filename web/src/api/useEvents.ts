@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import {
   changesKey,
   filesKey,
-  mapKey,
+  flowsKey,
   notesKey,
   picksKey,
   questionsKey,
@@ -30,8 +30,8 @@ export function useEvents(): void {
       void queryClient.invalidateQueries({ queryKey: reviewKey });
       // An agent wrote a file: the files panel and the open file may show it (M12).
       void queryClient.invalidateQueries({ queryKey: filesKey });
-      // The agent may have rewritten a file or the questions: the Diagram tab follows (M18).
-      void queryClient.invalidateQueries({ queryKey: mapKey });
+      // The agent may have rewritten the flows or the questions: the Diagram and Questions tabs follow (M18, M38).
+      void queryClient.invalidateQueries({ queryKey: flowsKey });
       void queryClient.invalidateQueries({ queryKey: questionsKey });
       // `check` may have taken a photo, or the folder moved on since one: the picker's choices follow (M28).
       void queryClient.invalidateQueries({ queryKey: picksKey });

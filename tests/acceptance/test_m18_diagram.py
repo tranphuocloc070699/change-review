@@ -1,4 +1,5 @@
-"""M18 gate: the Diagram tab (file map, questions, line notes in the file view) (PLAN section 7, M18).
+"""M18 gate: the questions and the line notes in the file view (PLAN section 7, M18). M38 removed the file map and
+moved the questions to a Questions tab of their own.
 
 Questions are answered by picking choices or by putting a workflow's steps in order; the server checks both at once
 (user, 2026-12-09: no typed answers, no checker agent).
@@ -12,28 +13,12 @@ import pytest
 from fastapi.testclient import TestClient
 from playwright.sync_api import Page, expect
 
-from change_review.core.imports import Arrow, find_arrows
 from helpers import NOTES, login, run_cli, scrollbar_flashes, watch_frames
 
 pytestmark = pytest.mark.ai_generated
 
 REVIEW = f"{NOTES}/004-maven-tests.review.json"
 ANSWERS = ".change-review/answers/work-004.json"
-SAMPLE_FILES = ["src/app/__init__.py", "src/app/base.py", "src/app/maven.py", "tests/test_maven.py"]
-
-
-def _changed_files(project: Path) -> dict[str, str]:
-    texts: dict[str, str] = {}
-    for path in SAMPLE_FILES:
-        texts[path] = (project / path).read_text()
-    return texts
-
-
-def _arrows(found: list[Arrow]) -> list[tuple[str, str, list[str]]]:
-    rows = []
-    for arrow in found:
-        rows.append((arrow.from_, arrow.to, arrow.names))
-    return sorted(rows)
 
 
 def _review_data(project: Path) -> dict:
@@ -60,67 +45,6 @@ def _right_order(client: TestClient, project: Path) -> list[int]:
     shown = client.get("/api/questions").json()[WORKFLOW - 1]["workflow"]
     right = _review_data(project)["questions"][WORKFLOW - 1]["workflow"]
     return [shown.index(one) for one in right]
-
-
-# A18.1
-def test_arrows_of_the_sample_change(project: Path) -> None:
-    found = find_arrows(_changed_files(project))
-
-    assert _arrows(found) == [
-        ("src/app/__init__.py", "src/app/maven.py", ["MavenAdapter"]),
-        ("tests/test_maven.py", "src/app/maven.py", ["MavenAdapter"]),
-    ]
-
-
-# A18.2
-def test_arrows_relative_and_package_imports() -> None:
-    maven = "class MavenAdapter:\n    pass\n"
-
-    relative = find_arrows({"src/app/__init__.py": "from .maven import MavenAdapter\n", "src/app/maven.py": maven})
-    module = find_arrows({"src/app/__init__.py": "from app import maven\n", "src/app/maven.py": maven})
-    dotted = find_arrows({"src/app/run.py": "import app.maven\n", "src/app/maven.py": maven})
-    package = find_arrows({"src/app/run.py": "from app.util import x\n", "src/app/util/__init__.py": "x = 1\n"})
-    itself = find_arrows({"src/app/maven.py": "from app.maven import MavenAdapter\nclass MavenAdapter: ...\n"})
-
-    assert _arrows(relative) == [("src/app/__init__.py", "src/app/maven.py", ["MavenAdapter"])]
-    assert [(a.from_, a.to) for a in module] == [("src/app/__init__.py", "src/app/maven.py")]
-    assert _arrows(dotted) == [("src/app/run.py", "src/app/maven.py", ["app.maven"])]
-    assert _arrows(package) == [("src/app/run.py", "src/app/util/__init__.py", ["x"])]
-    assert itself == []
-
-
-# A18.3
-def test_arrows_skip_a_broken_file(client: TestClient, project: Path) -> None:
-    broken = "from app.maven import MavenAdapter\n\ndef broken(:\n"
-    files = _changed_files(project)
-    files["src/app/__init__.py"] = broken
-    (project / "src/app/__init__.py").write_text(broken)
-    login(client)
-
-    found = find_arrows(files)
-    response = client.get("/api/map")
-
-    assert _arrows(found) == [("tests/test_maven.py", "src/app/maven.py", ["MavenAdapter"])]
-    by_path = {file["path"]: file for file in response.json()["files"]}
-    assert by_path["src/app/__init__.py"]["note"] == "could not read its imports (line 3)"
-    assert by_path["src/app/maven.py"]["note"] is None
-
-
-# A18.4
-def test_map_api(client: TestClient) -> None:
-    login(client)
-
-    response = client.get("/api/map")
-
-    assert response.status_code == 200
-    files = response.json()["files"]
-    assert [file["path"] for file in files] == SAMPLE_FILES
-    assert [file["kind"] for file in files] == ["changed", "new", "new", "new"]
-    arrows = sorted((a["from"], a["to"], a["names"]) for a in response.json()["arrows"])
-    assert arrows == [
-        ("src/app/__init__.py", "src/app/maven.py", ["MavenAdapter"]),
-        ("tests/test_maven.py", "src/app/maven.py", ["MavenAdapter"]),
-    ]
 
 
 # A18.6
@@ -376,81 +300,18 @@ def test_file_view_has_line_notes(client: TestClient) -> None:
 
 
 def _diagram(page: Page, live_server: str) -> None:
+    """The questions (M38: on the Questions tab, no longer on the Diagram tab)."""
     page.goto(live_server)
-    page.get_by_role("tab", name="Diagram").click()
-
-
-def _box(page: Page, path: str):
-    return page.get_by_role("region", name="How the files connect").get_by_role("button", name=path, exact=True)
-
-
-# A18.18
-@pytest.mark.e2e
-def test_e2e_diagram_map(page: Page, live_server: str) -> None:
-    _diagram(page, live_server)
-
-    region = page.get_by_role("region", name="How the files connect")
-
-    expect(region.get_by_role("button", name="src/app/maven.py", exact=True)).to_be_visible()
-    expect(region.get_by_role("button", name="src/", exact=False)).to_have_count(3)
-    expect(region.get_by_role("button", name="tests/test_maven.py", exact=True)).to_be_visible()
-    expect(_box(page, "src/app/maven.py")).to_have_attribute("aria-pressed", "true")
-    init_box = _box(page, "src/app/__init__.py").bounding_box()
-    maven_box = _box(page, "src/app/maven.py").bounding_box()
-    assert init_box is not None
-    assert maven_box is not None
-    assert init_box["y"] + init_box["height"] <= maven_box["y"]
-    expect(_box(page, "src/app/base.py")).to_contain_text("nothing here imports it")
-    imports = page.get_by_role("list", name="Imports")
-    expect(
-        imports.get_by_role("listitem").filter(
-            has_text="src/app/__init__.py imports MavenAdapter from src/app/maven.py"
-        )
-    ).to_have_count(1)
-    panel = page.get_by_role("tabpanel")
-    expect(panel.get_by_role("button", name="chat")).to_have_count(0)
-
-
-# A18.18b (user, 2026-12-09: React Flow back; opens showing the whole map, at most 75%; + and - zoom; round 7: each
-# click is a 10% step that glides)
-@pytest.mark.e2e
-def test_e2e_diagram_map_zoom(page: Page, live_server: str) -> None:
-    _diagram(page, live_server)
-    region = page.get_by_role("region", name="How the files connect")
-    first = _box(page, "src/app/maven.py").bounding_box()
-    assert first is not None
-
-    region.get_by_role("button", name="Zoom In").click()
-
-    assert first["width"] <= 240 * 0.75 + 1  # a box is 240px at 100%
-    expect(region.get_by_role("button", name="Zoom Out")).to_be_visible()
-    expect(region.get_by_role("button", name="Fit View")).to_be_visible()
-    page.wait_for_timeout(400)  # the 200 ms glide has landed
-    after = _box(page, "src/app/maven.py").bounding_box()
-    assert after is not None
-    assert after["width"] == pytest.approx(first["width"] * 1.1, rel=0.02)  # 10%, not React Flow's 20%
-
-
-# A18.19
-@pytest.mark.e2e
-def test_e2e_pick_a_file(page: Page, live_server: str) -> None:
-    _diagram(page, live_server)
-    expect(page.get_by_role("article")).to_have_count(4)
-    expect(page.get_by_role("list", name="Steps")).to_have_count(1)  # maven.py's workflow question
-
-    _box(page, "tests/test_maven.py").click()
-
-    expect(_box(page, "tests/test_maven.py")).to_have_attribute("aria-pressed", "true")
-    expect(page.get_by_role("heading", name="tests/test_maven.py")).to_be_visible()
-    expect(page.get_by_role("article")).to_have_count(1)
-    expect(page.get_by_role("radio")).to_have_count(3)
-    questions = page.get_by_role("region", name="Questions")
-    expect(questions.get_by_role("textbox")).to_have_count(0)  # user, 2026-12-09: no typed answers
-    expect(page.get_by_text("TEST · WHAT MAKES IT FAIL")).to_have_count(0)  # user, 2026-12-09: no kind line
+    page.get_by_role("tab", name="Questions").click()
 
 
 def _question(page: Page, index: int):
     return page.get_by_role("article").nth(index)
+
+
+def _base_question(page: Page):
+    """Question 5, the "pick many" one on src/app/base.py (M38: every question shows, no file to pick)."""
+    return page.get_by_role("article", name="Question 5")
 
 
 def _verdict(card, verdict: str):
@@ -474,7 +335,6 @@ def test_e2e_answer_wrong_then_lines(page: Page, live_server: str) -> None:
     expect(wrong.get_by_text("Why", exact=True)).to_be_visible()
     expect(wrong).to_contain_text("the order rglob finds them in")
     expect(wrong.get_by_text("Answer", exact=True)).to_be_visible()
-    expect(_box(page, "src/app/maven.py")).to_contain_text("0 / 4 answered right")
     first.get_by_role("link", name="maven.py:11-14").click()
     view = page.get_by_role("region", name="File")
     expect(view.get_by_role("heading", name="src/app/maven.py")).to_be_visible()
@@ -482,16 +342,15 @@ def test_e2e_answer_wrong_then_lines(page: Page, live_server: str) -> None:
         expect(view.locator(f"[data-line='{line}']")).to_have_attribute("data-mark", "true")
     expect(view.locator("[data-line='10']")).not_to_have_attribute("data-mark", "true")
     expect(view.locator("[data-line='11']")).to_be_in_viewport()
-    # user, 2026-12-09: the code opens beside the questions, in place of the map
+    # user, 2026-12-09: the code opens beside the questions (M38: on the Questions tab, on their left)
     expect(first).to_be_visible()
-    expect(page.get_by_role("region", name="How the files connect")).to_have_count(0)
     code_box = view.bounding_box()
     question_box = first.bounding_box()
     assert code_box is not None
     assert question_box is not None
     assert code_box["x"] + code_box["width"] <= question_box["x"]
-    page.get_by_role("button", name="Back to map").click()
-    expect(page.get_by_role("region", name="How the files connect")).to_be_visible()
+    page.get_by_role("button", name="Close the code").click()
+    expect(view).to_have_count(0)
 
 
 # user, 2026-12-09: most questions are picked from choices, checked at once
@@ -510,22 +369,19 @@ def test_e2e_answer_by_picking(page: Page, live_server: str) -> None:
     expect(third.get_by_role("status")).to_have_text("Right")
     expect(_verdict(third, "right").get_by_text("Why", exact=True)).to_be_visible()
     page.reload()
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     expect(
         _question(page, 2).get_by_role("radio", name='The names keep ".java", so test_list_tests_sorted fails')
     ).to_be_checked()
-    _box(page, "src/app/base.py").click()
     expect(page.get_by_text("Pick all that are true")).to_be_visible()
-    expect(_question(page, 0).get_by_role("checkbox")).to_have_count(4)
+    expect(_base_question(page).get_by_role("checkbox")).to_have_count(4)
 
 
 # user, 2026-12-09: "pick many" has one Why for the whole set, so it shows once, under the list, not in a choice
 @pytest.mark.e2e
 def test_e2e_pick_many_why_under_the_list(page: Page, live_server: str) -> None:
-    page.goto(live_server)
-    page.get_by_role("tab", name="Diagram").click()
-    _box(page, "src/app/base.py").click()
-    card = _question(page, 0)
+    _diagram(page, live_server)
+    card = _base_question(page)
     card.get_by_role("checkbox", name="Its fields can't be set after it's made").check()
     card.get_by_role("checkbox", name="It can be used as a dict key or in a set").check()
 
@@ -540,10 +396,8 @@ def test_e2e_pick_many_why_under_the_list(page: Page, live_server: str) -> None:
 # user, 2026-12-09: each choice shows its own color: picked right green, picked wrong red, right but not picked dashed
 @pytest.mark.e2e
 def test_e2e_pick_many_colors_each_choice(page: Page, live_server: str) -> None:
-    page.goto(live_server)
-    page.get_by_role("tab", name="Diagram").click()
-    _box(page, "src/app/base.py").click()
-    card = _question(page, 0)
+    _diagram(page, live_server)
+    card = _base_question(page)
     card.get_by_role("checkbox", name="Its fields can't be set after it's made").check()
     card.get_by_role("checkbox", name="Its fields become private").check()
 
@@ -570,11 +424,9 @@ def test_e2e_answer_right_counts_and_stays(page: Page, live_server: str) -> None
     right = _verdict(second, "right")
     expect(right).to_contain_text("Every Maven project has a pom.xml")
     expect(right.get_by_text("Why", exact=True)).to_be_visible()
-    expect(_box(page, "src/app/maven.py")).to_contain_text("1 / 4 answered right")
     page.reload()
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     expect(_question(page, 1).get_by_role("status")).to_have_text("Right")
-    expect(_box(page, "src/app/maven.py")).to_contain_text("1 / 4 answered right")
 
 
 def _place_of(steps, text: str) -> int:
@@ -610,36 +462,33 @@ def test_e2e_answer_by_order(page: Page, live_server: str, project: Path) -> Non
     expect(card.get_by_role("status")).to_have_text("Right")
     expect(steps).to_have_attribute("data-verdict", "right")
     page.reload()
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     steps = page.get_by_role("list", name="Steps")
     expect(steps.get_by_role("listitem").first).to_contain_text(right[0])
     expect(steps.get_by_role("listitem").last).to_contain_text(right[-1])
 
 
-# user, 2026-12-09: the questions scroll on their own, full height; the map stays; the map <-> code switch slides
+# user, 2026-12-09: the questions scroll on their own, full height; the code <-> no code switch slides
 @pytest.mark.e2e
 def test_e2e_questions_scroll_alone(page: Page, live_server: str) -> None:
     _diagram(page, live_server)
     questions = page.get_by_role("region", name="Questions")
-    region = page.get_by_role("region", name="How the files connect")
-    expect(questions.get_by_role("article")).to_have_count(4)
+    expect(questions.get_by_role("article")).to_have_count(6)
     # The tab rises in (--reveal): measure where it ends, not halfway.
     page.evaluate("() => Promise.all(document.getAnimations().map((animation) => animation.finished))")
     viewport = page.viewport_size
     box = questions.bounding_box()
-    map_before = region.bounding_box()
     assert viewport is not None
     assert box is not None
-    assert map_before is not None
     assert box["y"] + box["height"] <= viewport["height"]  # not cut off at the bottom
-    assert questions.evaluate("(el) => el.scrollHeight > el.clientHeight")  # 4 questions: more than fits
+    assert questions.evaluate("(el) => el.scrollHeight > el.clientHeight")  # 6 questions: more than fits
 
     questions.evaluate("(el) => { el.scrollTop = el.scrollHeight; }")
 
     expect(questions.get_by_role("article").last).to_be_in_viewport()
-    map_after = region.bounding_box()
-    assert map_after is not None
-    assert map_after["y"] == map_before["y"]
+    after = questions.bounding_box()
+    assert after is not None
+    assert after["y"] == box["y"]
     grid = questions.locator("xpath=..")
     assert "grid-template-columns" in grid.evaluate("(el) => getComputedStyle(el).transitionProperty")
 
@@ -654,7 +503,6 @@ def test_e2e_no_questions(page: Page, live_server: str, project: Path) -> None:
     _diagram(page, live_server)
 
     expect(page.get_by_text("No questions for this change.")).to_be_visible()
-    expect(page.get_by_role("region", name="How the files connect").get_by_role("button", name="/")).to_have_count(4)
 
 
 def _open_file(page: Page, path: str) -> None:
@@ -709,17 +557,17 @@ def test_e2e_explain_lines(page: Page, live_server: str) -> None:
     expect(page.get_by_role("button", name=re.compile(r"^Explain line"))).to_have_count(0)
 
 
-# A18.28 (user, 2026-12-09, round 7): Tests -> Diagram shows no scrollbar for a moment
+# A18.28 (user, 2026-12-09, round 7): Tests -> Diagram shows no scrollbar for a moment (M38: the Questions tab)
 @pytest.mark.e2e
 def test_e2e_diagram_tab_no_scroll_flash(page: Page, live_server: str) -> None:
     page.goto(live_server)
     expect(page.get_by_role("tab", name="Changes · 4")).to_have_attribute("aria-selected", "true")
-    page.get_by_role("tab", name="Diagram").click()
+    page.get_by_role("tab", name="Questions").click()
     expect(page.get_by_role("region", name="Questions")).to_be_visible()
     page.get_by_role("tab", name="Changes · 4").click()
     page.wait_for_timeout(400)
 
-    frames = watch_frames(page, lambda: page.get_by_role("tab", name="Diagram").click())
+    frames = watch_frames(page, lambda: page.get_by_role("tab", name="Questions").click())
 
     assert scrollbar_flashes(frames) == []
     assert "Questions (y)" in frames[-1]["overflowing"]  # the questions scroll on their own ...

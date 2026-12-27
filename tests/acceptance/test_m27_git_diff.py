@@ -260,5 +260,5 @@ def test_e2e_menu_keeps_run_tests(page: Page, live_server: str) -> None:
     items = page.get_by_role("menu", name="More actions").locator("[role=menuitem], [role=menuitemradio]")
     expect(items).to_have_text(["Run tests", "Theme: system", "Theme: light", "Theme: dark"])
     expect(page.get_by_role("menuitem", name="Accept all", exact=False)).to_have_count(0)
-    expect(page.get_by_role("tab")).to_have_text(["Changes · 4", "Diagram"])
+    expect(page.get_by_role("tab")).to_have_text(["Changes · 4", "Diagram", "Questions"])
     expect(page.get_by_role("tab", name="Tests")).to_have_count(0)

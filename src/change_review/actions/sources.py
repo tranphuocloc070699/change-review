@@ -2,7 +2,7 @@
 
 Each makes a `ReviewContext` and checks that git sees a changed file, so a wrong ref or a clean folder stops the CLI
 before a server starts. A commit and a branch are checked out in a worktree under `.change-review/worktrees/`, so the
-files panel, the map and Run tests read real files of that commit, and your own folder is never touched.
+files panel, the flows and Run tests read real files of that commit, and your own folder is never touched.
 """
 
 from dataclasses import dataclass

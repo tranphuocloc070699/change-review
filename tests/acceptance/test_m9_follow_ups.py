@@ -54,7 +54,7 @@ def test_schema_and_rules_have_no_page_fields() -> None:
     rules = read_template("agents_block.md")
 
     assert isinstance(properties, dict)
-    assert sorted(properties) == ["change", "line_notes", "questions", "title", "version"]
+    assert sorted(properties) == ["change", "flows", "line_notes", "questions", "title", "version"]  # M38: flows
     assert "`last_run`" not in rules
     assert "`done`" not in rules
     assert "change-review check NNN" in rules

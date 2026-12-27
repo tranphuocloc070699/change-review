@@ -1,5 +1,6 @@
 // The review: header, the tabs, and the picked tab's content; or a file from the files panel (M12).
-// Changes: one card per changed file (M27). Diagram: the map and the questions (M18), made in App.tsx.
+// Changes: one card per changed file (M27). Diagram: the flow (M38); Questions: the questions (M18, M38); both made
+// in App.tsx.
 import { LayoutGroup, motion } from "motion/react";
 import { type ReactNode, useState } from "react";
 import type { ReviewView } from "../../api/client";
@@ -15,7 +16,8 @@ type Props = {
   view: ReviewView;
   openFile: string | null; // "src/app/maven.py": picked in the files panel; shown as a last tab
   onCloseFile: () => void;
-  diagram: ReactNode; // the Diagram tab's content (M18), made in App.tsx: features meet only there
+  diagram: ReactNode; // the Diagram tab's content (M38), made in App.tsx: features meet only there
+  questions: ReactNode; // the Questions tab's content (M38), made in App.tsx
   changesButton?: ReactNode; // "What changed" in the header (M26), made in App.tsx
   panelsButton?: ReactNode; // "Hide side panels" in the header (M30), made in App.tsx
   changesNotice?: ReactNode; // "Updated 10:42:15 · maven.py (your file)" under the header (M26), made in App.tsx
@@ -32,6 +34,7 @@ export function ReviewPage({
   openFile,
   onCloseFile,
   diagram,
+  questions,
   changesButton,
   panelsButton,
   changesNotice,
@@ -42,14 +45,17 @@ export function ReviewPage({
   switched = 0,
   onInstall,
 }: Props) {
-  const [picked, setPicked] = useState<"changes" | "diagram">("changes");
-  // A file you picked in the panel wins; Changes or Diagram closes it.
+  const [picked, setPicked] = useState<"changes" | "diagram" | "questions">(
+    "changes",
+  );
+  // A file you picked in the panel wins; Changes, Diagram or Questions closes it.
   const tab: TabId = openFile === null ? picked : "file";
   // One line under the header for a refusal that belongs to no card: "Run tests refused".
   const [notice, setNotice] = useState<Notice | null>(null);
   const tabs: { id: TabId; label: string }[] = [
     { id: "changes", label: `Changes · ${view.files.length}` },
     { id: "diagram", label: "Diagram" },
+    { id: "questions", label: "Questions" },
   ];
   if (openFile !== null) {
     tabs.push({ id: "file", label: openFile.split("/").pop() ?? openFile });
@@ -110,6 +116,8 @@ export function ReviewPage({
               <FileView key={openFile} path={openFile} marked={null} />
             ) : tab === "diagram" ? (
               diagram
+            ) : tab === "questions" ? (
+              questions
             ) : view.files.length === 0 ? (
               // The server refuses to start with nothing changed (PLAN M27.1); this only shows if that ever slips.
               <p className={styles.empty}>Nothing changed: no file to show.</p>

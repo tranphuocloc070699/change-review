@@ -5,7 +5,7 @@ The short rules are in the change-review block of AGENTS.md.
 
 ## Questions and line notes
 
-In the change's review.json, write `title`, `questions` and `line_notes` (shape: `change-review schema`). The person
+In the change's review.json, write `title`, `questions`, `line_notes` and `flows` (shape: `change-review schema`). The person
 who reviews the change answers the questions to check they understand it, by picking choices or by putting steps in
 order; nobody types an answer. Line numbers are the lines of the file after your change. Write questions and notes
 only on files you changed: the page shows the changed files only.
@@ -73,5 +73,26 @@ from the page to the file it writes).
   not clear. Plain words, no jargon without a short meaning.
 - 1-3 sentences; `**bold**` and `code` are fine.
 - Never on a blank line.
+
+`flows`: one flow diagram per feature (the same `feature` name as its questions), shown on the Diagram tab, top to
+bottom. It shows how the feature runs, why each piece is built that way, and how the change meets the code that was
+already there.
+- `before` and `after`: one sentence each, on top of the diagram: what was wrong or missing before the change ("A
+  Maven project showed no tests"), and what happens now ("The app lists its *Test.java classes"). This is the
+  purpose of the change: write it for someone who hasn't read the code.
+- `boxes`: 4-12 boxes (at most 15), in the order they run; the page numbers them from 1. Each box:
+  - `id`: a short name the arrows use (`"pom"`);
+  - `kind`: `start` (what sets it off: a click, a command, a call), `step`, `decision` (a yes/no question the code
+    asks), `end` (what the user gets);
+  - `text`: at most 60 characters, plain words with the real name: "detect() asks: is there a pom.xml?";
+  - `why`: 1-3 sentences: why this piece is here or built this way, and what it hands to or takes from the next one;
+  - `file` and `lines`: where its code is (they must exist); leave both out for a box outside the code;
+  - `change`: `new` (this change added it), `changed`, or `same` (it was there before: show the pieces the change
+    plugs into, so the reader sees where the new code meets the old);
+  - `purpose`: for a `new` or `changed` box, at most 40 characters under its text: what this piece is for in the
+    change ("plugs Maven in", "how we know it's Maven").
+- `arrows`: `{from, to, label}` by box id; a decision has two arrows labeled `yes` and `no`. A label may also say what
+  moves along the arrow ("the folder").
+- A change with no feature names: one flow with no `feature`.
 
 Then `change-review check NNN` must pass.

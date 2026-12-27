@@ -201,15 +201,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/map": {
+    "/api/flows": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Map */
-        get: operations["get_map_api_map_get"];
+        /** Get Flows */
+        get: operations["get_flows_api_flows_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -394,18 +394,6 @@ export interface components {
             /** Takeaway */
             takeaway?: string | null;
         };
-        /**
-         * Arrow
-         * @description `from` imports `names` from `to`. In JSON the first field is `from` (a Python keyword, so `from_` here).
-         */
-        Arrow: {
-            /** From */
-            from: string;
-            /** To */
-            to: string;
-            /** Names */
-            names: string[];
-        };
         /** ChangesView */
         ChangesView: {
             /** Changes */
@@ -543,13 +531,6 @@ export interface components {
             /** Kind */
             kind: ("new" | "changed" | "deleted") | null;
         };
-        /** FileMap */
-        FileMap: {
-            /** Files */
-            files: components["schemas"]["MapFile"][];
-            /** Arrows */
-            arrows: components["schemas"]["Arrow"][];
-        };
         /** FileView */
         FileView: {
             /** Path */
@@ -573,6 +554,75 @@ export interface components {
             files: components["schemas"]["FileEntry"][];
             /** Touched Count */
             touched_count: number;
+        };
+        /**
+         * Flow
+         * @description How one feature runs, top to bottom (M38): the agent that wrote the change draws it.
+         */
+        Flow: {
+            /** Feature */
+            feature?: string | null;
+            /** Before */
+            before?: string | null;
+            /** After */
+            after?: string | null;
+            /**
+             * Boxes
+             * @default []
+             */
+            boxes: components["schemas"]["FlowBox"][];
+            /**
+             * Arrows
+             * @default []
+             */
+            arrows: components["schemas"]["FlowArrow"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * FlowArrow
+         * @description `from` leads to `to`. In JSON the first field is `from` (a Python keyword, so `from_` here).
+         */
+        FlowArrow: {
+            /** From */
+            from: string;
+            /** To */
+            to: string;
+            /** Label */
+            label?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * FlowBox
+         * @description One box of a flow diagram on the Diagram tab (M38). Boxes are numbered by their place, from 1.
+         */
+        FlowBox: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "start" | "step" | "decision" | "end";
+            /** Text */
+            text: string;
+            /** Why */
+            why: string;
+            /** File */
+            file?: string | null;
+            /** Lines */
+            lines?: number[] | null;
+            /**
+             * Change
+             * @default same
+             * @enum {string}
+             */
+            change: "new" | "changed" | "same";
+            /** Purpose */
+            purpose?: string | null;
+        } & {
+            [key: string]: unknown;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -603,18 +653,6 @@ export interface components {
             line: number;
             /** Note */
             note: string;
-        };
-        /** MapFile */
-        MapFile: {
-            /** Path */
-            path: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "new" | "changed";
-            /** Note */
-            note: string | null;
         };
         /** NotesJob */
         NotesJob: {
@@ -1226,7 +1264,7 @@ export interface operations {
             };
         };
     };
-    get_map_api_map_get: {
+    get_flows_api_flows_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1243,7 +1281,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileMap"];
+                    "application/json": components["schemas"]["Flow"][];
                 };
             };
             /** @description Validation Error */
